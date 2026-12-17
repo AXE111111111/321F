@@ -1,0 +1,214 @@
+ time: 20171106 184259.315
+ DataFile processed : 21413_20100615to20120714.res2           
+ Data file: 21413_20100615to20120714.inp            
+ Task data file     : 21413_20100615to20120714.inp            
+ Data file: 21413_20100615to20120714_1hour.txt      
+
+  Station =21413,  : #21413 690 NM SE of Tokyo, Japan        
+   Lat  =   30o  30m  53s  =   30.5150o
+   Long =  152o   7m   1s  =  152.1170o
+
+ input_key = 3  if =1 - 15 sec data, if =2 - hourly data
+  Tidal analysis starts at 2010/06/16 00:00:00
+  degrees of freedom (parameters) =   1
+  non-linear trend is included in the analysis
+
+ number of minutes for decimating nMins=   0
+    if nMins > 0 then this value is used
+    if nMins = 0 or 60, -> 60 min decimation at even hour
+    if nMins < 0 no decimation, source data as is
+
+ Number of tidal constituents =  69
+
+ Using SVD to solve the overdetermined system
+ units for input data: meters
+ !!!!!!!!!!
+ Unit conversion from Z[meters] to Z[PSIA] Z=Z/0.67
+!!!!!!!!!!
+ !!!!!!!!!!
+ Unit conversion from Z[meters] to Z[PSIA] Z=Z/0.67
+!!!!!!!!!!
+ Starting 1 hour segment at: 2010/06/16 00:00:00
+
+ Rayleigh criterion check 
+
+ data read   76494
+2010/06/15 10:15:00  8694.25970         1st  line
+2012/07/14 05:30:00  8694.02388         Last line
+
+ Estimated backward shift from the beginning of 1 hour
+ segment to the beginning of 15 sec data sequence 
+ N15_shift=    55
+
+#----TREND----
+
+ 1 hour data set   18024
+2010-06-16T01:00:00Z  8693.61045         1st  line
+2012-07-14T05:00:00Z  8694.01045         Last line
+
+ Data points for the tidal analysis N =  18024
+
+ Fitting trend in raw data
+ order of approximation    2   coefficients a+b1*X+b2*X*X+b3*X*X*X+...
+    8694.0      -0.16922E-03   0.25377E-06
+
+ units 
+ time: days since 2010-01-01T00:00:00Z
+ values in:       PSIA 
+ units 
+ time: days since 2010-01-01T00:00:00Z
+ values in:       PSIA 
+
+ Data file: 21413_20100615to20120714_1htrn.txt      
+
+#---- Get assembled overdetermined matrix and/or rhs
+ applying SVD
+ Eigenvalues Max, Min            :    134.75        65.900    
+ Largest residual magnitude      :   0.19531    
+ Residual sum of squares         :    42.245    
+
+ St. Dev. of right hand sides of the
+ Original overdetermined system  :   0.24932    
+ Root mean square residual error :   0.04860
+
+ RMS residual: brute force       :   0.04860
+ max residual, imax=  1969       :   0.19531       2010/09/06 01:00:00
+
+ HARMONIC ANALYSIS RESULTS
+ (after corrections for nodal modulation, astronomical argument and inferred constituents).
+ Constituent       Frequency     Amplitude    Greenwich  Inferred      C       S    Ampl_SD  t-tests
+                 [cycles/hour]    [meters]   Phase Lag   Constit.
+   Z0             0.0000000000 8693.946289  0.00000000   (M2   )    0.000    0.000    0.000    0.000
+   SA             0.0001140741    0.014444    272.4023   (SSA  )    0.001    0.001    0.001   27.694
+   SSA            0.0002281591    0.012503    346.2845   (Z0   )    0.001    0.001    0.001   24.673
+   MSM            0.0013097808    0.003837    288.7312   (MM   )    0.001    0.001    0.001    7.467
+   MM             0.0015121518    0.003524    345.1941   (MSF  )    0.001    0.001    0.001    6.874
+   MSF            0.0028219328    0.001281      0.3443   (Z0   )    0.001    0.001    0.001    2.503
+   MF             0.0030500919    0.001954    110.4835   (MSF  )    0.001    0.001    0.001    3.814
+   ALP1           0.0343965702    0.001777      7.2103   (2Q1  )    0.001    0.001    0.001    3.455
+   2Q1            0.0357063524    0.005177    354.9860   (Q1   )    0.001    0.001    0.001   10.077
+   SIG1           0.0359087214    0.006104      0.1207   (2Q1  )    0.001    0.001    0.001   11.831
+   Q1             0.0372185037    0.035930    359.1527   (O1   )    0.001    0.001    0.001   69.812
+   RHO1           0.0374208726    0.006435    357.4502   (Q1   )    0.001    0.001    0.001   12.066
+   O1             0.0387306549    0.170510      8.8236   (K1   )    0.001    0.001    0.001  331.632
+   TAU1           0.0389588140    0.002599     28.4696   (O1   )    0.000    0.000    0.000    5.522
+   BET1           0.0400404371    0.001454     10.3753   (NO1  )    0.001    0.001    0.001    2.831
+   NO1            0.0402685963    0.011012     22.4296   (K1   )    0.000    0.000    0.000   26.659
+   CHI1           0.0404709652    0.002391     17.3150   (NO1  )    0.001    0.001    0.001    4.690
+   PI1            0.0414385125    0.003409     35.2696   (P1   )    0.001    0.001    0.001    6.644
+   P1             0.0415525883    0.067764     27.9534   (K1   )    0.001    0.001    0.001  132.020
+   S1             0.0416666716    0.007151    359.7043   (K1   )    0.001    0.001    0.001    9.732
+   K1             0.0417807475    0.212658     30.1694   (Z0   )    0.001    0.001    0.001  413.757
+   PSI1           0.0418948196    0.001283     58.5317   (K1   )    0.001    0.001    0.001    2.492
+   PHI1           0.0420089066    0.003077     29.5402   (K1   )    0.000    0.000    0.000    6.195
+   THE1           0.0430905260    0.002316     38.9628   (J1   )    0.001    0.001    0.001    4.495
+   J1             0.0432928987    0.009910     51.4305   (K1   )    0.001    0.001    0.001   19.234
+   SO1            0.0446026772    0.000897    130.0199   (OO1  )    0.001    0.001    0.001    1.744
+   OO1            0.0448308364    0.005599     77.8065   (J1   )    0.000    0.000    0.000   11.928
+   UPS1           0.0463429913    0.000690    109.4242   (OO1  )    0.000    0.000    0.000    1.392
+   OQ2            0.0759749487    0.000612    262.6420   (EPS2 )    0.001    0.001    0.001    1.175
+   EPS2           0.0761773139    0.001417    214.3425   (2N2  )    0.001    0.001    0.001    2.727
+   2N2            0.0774870962    0.002299    264.2744   (MU2  )    0.001    0.001    0.001    4.391
+   MU2            0.0776894689    0.003837    218.1282   (N2   )    0.001    0.001    0.001    7.481
+   N2             0.0789992511    0.009536    164.4039   (M2   )    0.001    0.001    0.001   18.690
+   NU2            0.0792016163    0.002559    137.4868   (N2   )    0.001    0.001    0.001    5.025
+   GAM2           0.0803090259    0.002446    229.2370   (H1   )    0.001    0.001    0.001    4.487
+   H1             0.0803973302    0.001919    128.8085   (M2   )    0.001    0.001    0.001    3.687
+   M2             0.0805113986    0.166834    178.3753   (Z0   )    0.001    0.001    0.001  325.887
+   H2             0.0806254745    0.002006     35.5387   (M2   )    0.001    0.001    0.001    3.917
+   MKS2           0.0807395577    0.000876     52.1409   (M2   )    0.001    0.001    0.001    1.686
+   LDA2           0.0818211809    0.001225    174.0224   (L2   )    0.001    0.001    0.001    2.398
+   L2             0.0820235536    0.008088    203.8305   (S2   )    0.001    0.001    0.001   14.253
+   T2             0.0832192600    0.006712    231.9053   (S2   )    0.001    0.001    0.001   13.084
+   S2             0.0833333358    0.099155    229.1708   (M2   )    0.001    0.001    0.001  193.171
+   R2             0.0834474042    0.000101    112.0972   (S2   )    0.000    0.000    0.000    0.244
+   K2             0.0835614949    0.028243    217.0235   (S2   )    0.001    0.001    0.001   54.147
+   MSN2           0.0848454833    0.000081    139.8696   (ETA2 )    0.001    0.001    0.001    0.161
+   ETA2           0.0850736424    0.002446    243.7698   (K2   )    0.001    0.001    0.001    4.682
+   MO3            0.1192420572    0.001987    238.1946   (M3   )    0.001    0.001    0.001    3.885
+   M3             0.1207671016    0.005031     17.9148   (M2   )    0.001    0.001    0.001    9.908
+   SO3            0.1220639870    0.000665    247.0616   (MK3  )    0.001    0.001    0.001    1.293
+   MK3            0.1222921461    0.000502    280.8586   (M3   )    0.001    0.001    0.001    0.984
+   SK3            0.1251140833    0.004237      9.8947   (MK3  )    0.001    0.001    0.001    8.273
+   MN4            0.1595106423    0.000588     71.8200   (M4   )    0.001    0.001    0.001    1.160
+   M4             0.1610227972    0.000850    127.2269   (M3   )    0.001    0.001    0.001    1.676
+   SN4            0.1623325795    0.000087    276.4037   (M4   )    0.001    0.001    0.001    0.171
+   MS4            0.1638447344    0.000170    348.9421   (M4   )    0.001    0.001    0.001    0.333
+   MK4            0.1640728861    0.000161    286.7823   (MS4  )    0.001    0.001    0.001    0.311
+   S4             0.1666666716    0.000756      3.7770   (MS4  )    0.001    0.001    0.001    1.475
+   SK4            0.1668948233    0.000269    292.7030   (S4   )    0.001    0.001    0.001    0.516
+   2MK5           0.2028035522    0.000404    263.8507   (M4   )    0.001    0.001    0.001    0.797
+   2SK5           0.2084474117    0.000110    209.5159   (2MK5 )    0.001    0.001    0.001    0.214
+   2MN6           0.2400220484    0.000650    146.4613   (M6   )    0.001    0.001    0.001    1.290
+   M6             0.2415342033    0.000820    187.5870   (2MK5 )    0.001    0.001    0.001    1.625
+   2MS6           0.2443561405    0.000302    233.6556   (M6   )    0.001    0.001    0.001    0.594
+   2MK6           0.2445842922    0.000146    229.9006   (2MS6 )    0.001    0.001    0.001    0.283
+   2SM6           0.2471780628    0.000028    212.0275   (2MS6 )    0.001    0.001    0.001    0.054
+   MSK6           0.2474062294    0.000097    187.8299   (2SM6 )    0.001    0.001    0.001    0.186
+   3MK7           0.2833149433    0.000105     33.5709   (M6   )    0.001    0.001    0.001    0.208
+   M8             0.3220455945    0.000084    262.8055   (3MK7 )    0.001    0.001    0.001    0.168
+
+ NO INFERENCE included in the analysis
+
+ N,     M          18024         137
+ LAT,   LON      30.5150    152.1170
+ SDEV0, SDEV    0.25D+00    0.48D-01
+ RECALCULATED ROOT MEAN SQUARE RESIDUAL ERROR IS           0.04847
+
+
+ Rank correlation between eigen vectors
+    1  largest corr. coeff. is  0.202   at (i,j)=  71  69   for constituents   H1    &  GAM2 
+    2  largest corr. coeff. is  0.202   at (i,j)=  70  68   for constituents   H1    &  GAM2 
+    3  largest corr. coeff. is  0.082   at (i,j)=  80  78   for constituents   L2    &  LDA2 
+    4  largest corr. coeff. is  0.081   at (i,j)=  81  79   for constituents   L2    &  LDA2 
+    5  largest corr. coeff. is  0.075   at (i,j)=   9   7   for constituents   MM    &  MSM  
+    6  largest corr. coeff. is  0.071   at (i,j)=  23  21   for constituents   RHO1  &  Q1   
+    7  largest corr. coeff. is  0.071   at (i,j)=  22  20   for constituents   RHO1  &  Q1   
+    8  largest corr. coeff. is  0.069   at (i,j)=  72  68   for constituents   M2    &  GAM2 
+    9  largest corr. coeff. is  0.069   at (i,j)=  73  69   for constituents   M2    &  GAM2 
+   10  largest corr. coeff. is  0.069   at (i,j)=  49  47   for constituents   J1    &  THE1 
+   11  largest corr. coeff. is  0.068   at (i,j)=  48  46   for constituents   J1    &  THE1 
+   12  largest corr. coeff. is  0.068   at (i,j)=  63  61   for constituents   MU2   &  2N2  
+   13  largest corr. coeff. is  0.067   at (i,j)=  62  60   for constituents   MU2   &  2N2  
+   14  largest corr. coeff. is  0.067   at (i,j)=  19  17   for constituents   SIG1  &  2Q1  
+   15  largest corr. coeff. is  0.067   at (i,j)=  58  56   for constituents   EPS2  &  OQ2  
+   16  largest corr. coeff. is  0.066   at (i,j)=  59  57   for constituents   EPS2  &  OQ2  
+   17  largest corr. coeff. is  0.066   at (i,j)=  66  64   for constituents   NU2   &  N2   
+   18  largest corr. coeff. is  0.066   at (i,j)=  18  16   for constituents   SIG1  &  2Q1  
+   19  largest corr. coeff. is  0.065   at (i,j)=  67  65   for constituents   NU2   &  N2   
+   20  largest corr. coeff. is  0.058   at (i,j)=   8   6   for constituents   MM    &  MSM  
+
+
+ data for the Summary table
+
+ DART station ID    21413
+ year of deployment - take from Metadata file
+ year of recovery   - take from Metadata file
+ location           #21413 690 NM SE of Tokyo, Japan        
+ depth [m]          - take from Metadata file
+ latitude              30.5150
+ longitude            152.1170
+ time of first rec  2010/06/15 10:15:00
+ time of last rec   2012/07/14 05:30:00
+ # of constituents     69
+ comment            ............
+   MF     0.001954 110.4835
+   Q1     0.035930 359.1527
+   O1     0.170510   8.8236
+   P1     0.067764  27.9534
+   K1     0.212658  30.1694
+   N2     0.009536 164.4039
+   M2     0.166834 178.3753
+   S2     0.099155 229.1708
+   K2     0.028243 217.0235
+
+21413	2010	2012	#21413 690 NM SE of Tokyo, Japan        	  5825.	  30.5150	 152.1170	2010/06/15 10:15:00	2012/07/14 05:30:00	 69	...
+
+  0.001954	 110.4835	  0.035930	 359.1527	  0.170510	   8.8236	  0.067764	  27.9534	  0.212658	  30.1694	  0.009536	 164.4039	  0.166834	 178.3753	  0.099155	 229.1708	  0.028243	 217.0235	 --------------------------------------------------------------------------------
+ Data file: 21413_20100615to20120714_resid.txt      
+
+ N,     M          18024         137
+ LAT,   LON      30.5150    152.1170
+ SDEV0, SDEV    0.25D+00    0.51D-01
+ RECALCULATED ROOT MEAN SQUARE RESIDUAL ERROR IS           0.05088
+

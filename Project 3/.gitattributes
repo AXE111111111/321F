@@ -1,0 +1,9 @@
+# Keep the exact bytes used by the SHA-256 checks, including on Windows.
+code/data/dart/*.txt -text -whitespace
+code/data/dart/*.html -text -whitespace
+code/data/etopo/*.npy binary
+code/data/etopo/*.npz binary
+*.pdf binary
+*.py text eol=lf
+*.tex text eol=lf
+*.sty text eol=lf
