@@ -1,0 +1,54 @@
+\section{From a long wave to a clock minute}\label{sec:model}
+\subsection{The initial-boundary value problem}
+Measure $x$ in metres along an arc, positive towards the station $x=D$, and
+$t$ in seconds after origin. Let $\eta$ denote surface elevation relative to rest,
+$u$ the depth-averaged horizontal velocity and $H(x)>0$ still-water depth.
+For a small disturbance with horizontal scale large compared with depth, conservation
+of water and hydrostatic acceleration give the linear system~\cite{pack,leveque}
+\begin{equation}
+ \eta_t+(Hu)_x=0,\qquad u_t=-g\eta_x,\qquad
+ \eta_{tt}=(a\eta_x)_x,\quad a(x)=gH(x),\quad g=9.81\,{\rm m\,s^{-2}}.
+ \label{eq:pde}
+\end{equation}
+The last equation follows by differentiating the first in time. Keeping $a$
+inside the derivative retains the effect of a varying depth. We omit currents,
+friction, nonlinear steepening, transverse spreading and coastal response.
+The source is idealised. A finite rupture can displace water away from
+the epicentre and over an interval of time~\cite{hayes}.
+
+On $[-1{,}500,L]$\,km, with $L=1{,}500$\,km in the reference problem,
+prescribe $\eta=0$ at both ends. For $A=1$\,m, $W=120$\,km and launch
+parameter $b_s$ in m/s, set
+\begin{equation}
+  \eta(x,0)=f(x)=
+  \begin{cases} A\sin^2(\pi x/W),&-W\le x\le 0,\\0,&\text{otherwise},\end{cases}
+  \qquad \eta_t(x,0)=-b_s f'(x).
+  \label{eq:ic}
+\end{equation}
+The compact support gives compatible values and rates near both ends.
+The pulse and its slope join continuously to zero. These scales preserve the
+earlier test scenario. They have not been recovered from pressure data.
+
+\subsection{An analytic control}
+With $H=H_0$ and $b_s=c_0=\sqrt{gH_0}$, the two travelling components
+reduce to $\eta(x,t)=f(x-c_0t)$ until a boundary intervenes. This follows
+directly by substitution in \eqref{eq:pde} and \eqref{eq:ic}. At 21418 the front
+reaches $D$ at $D/c_0=2{,}377.52$\,s. Its height there is zero. The first
+continuous upcrossing of $0<\theta<A$ occurs when
+\begin{equation}
+ d_\theta=\frac{W}{\pi}\arcsin\sqrt{\theta/A},\qquad
+ t_\theta=\frac{D+d_\theta}{c_0}.
+ \label{eq:cross}
+\end{equation}
+For $\theta=0.10$\,m the lag is $12.290$\,km, or $52.91$\,s. The
+crossing is at 06:26:53.43. The first two qualifying heights at whole
+minutes are $0.12521$ and $0.44130$\,m. This distinguishes the front,
+the continuous crossing and the reported minute.
+
+\paragraph{Time horizon.}
+We integrate to $T=3{,}300$\,s at 21418. The front has then travelled
+$766.53$\,km, so the far fixed end has no effect. At 21413 the front
+can pass $L$ before 08:00. We therefore use a radiating right end for
+the exact travelling wave through 08:00 and for the variable-depth runs
+to $T=8{,}100$\,s. The shorter 21418 domain tests both fixed and
+radiating ends. All domains contain their receiver.

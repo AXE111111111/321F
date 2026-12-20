@@ -1,0 +1,47 @@
+\section{Which changes could recover the missing minutes?}\label{sec:inverse}
+\subsection{A lower bound independent of the pulse height}
+
+Within $38.28^\circ$--$38.77^\circ$\,N and $142.34^\circ$--$148.73^\circ$\,E
+the deepest of 180,894 ETOPO pixel centres is $7{,}684.338$\,m.
+Every interpolation stencil used to construct the 21418 profile lies in
+this rectangle. Both interpolation stages use convex weights. Consequently
+$H(x)\le H_{\max}$ and, for a front launched at $x=0$ at the event time,
+\[
+ t_f\ \ge\ \frac{D}{\sqrt{gH_{\max}}}
+ =2{,}011.42\ {\rm s}\ >\ 1{,}717+180=1{,}897\ {\rm s}.
+\]
+Even a pulse detectable at its leading edge would miss the target.
+The bound uses finite propagation speed in the continuous linear model.
+It does not constrain a source already extending towards the buoy.
+As a separate shape test, take all nine pairs of $A\in\{0.5,1,2\}$\,m and
+$W\in\{60,120,180\}$\,km in the flat solution. The residual stays between
+12 and 13 minutes at 21418, and between 11 and 12 minutes at 21413.
+
+\subsection{A deliberately fitted alternative}
+Suppose one parameter $s$ shortens each constant-depth path by the same
+amount. This is a diagnostic of timing sensitivity. The arcs point in different
+directions, so a common $s$ need not describe any single displaced epicentre.
+If $t_i$ is the observed whole minute in seconds after origin, then the
+continuous crossing must be later than $t_i-60$ and no later than $t_i$.
+The pulse stays above threshold for more than two minutes at both stations.
+Thus the exact set of shifts giving that minute is
+\begin{equation}
+ I_i=\left[D_i+d_\theta-c_i t_i,\ D_i+d_\theta-c_i(t_i-60)\right).
+ \label{eq:interval}
+\end{equation}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.96\linewidth]{transfer.pdf}
+\caption{Inverting the minute detector for the analytic constant-depth pulse.
+Filled endpoints count and open endpoints do not. The intersection is only
+1.606\,km wide. It describes exact minute agreement, a stricter requirement
+than the three-minute test.}\label{fig:intervals}
+\end{figure}
+
+Fitting only the lower endpoint at 21418 gives $s=165.718$\,km.
+Applied unchanged at 21413, it gives a crossing at 07:02:06.69
+and detection at 07:03. The midpoint of $I_{21418}$, $172.686$\,km, fits
+the first station equally well and gives 07:02 at the second. Allowing
+$\pm180$\,s expands the common interval to $[123.91,210.53)$\,km.
+This fit was explored after the discrepancies were known. The two buoys
+show that the assumed source matters, but cannot identify it uniquely.

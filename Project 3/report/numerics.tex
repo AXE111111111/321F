@@ -1,0 +1,184 @@
+\section{Three schemes and an open boundary}\label{sec:method}
+
+\subsection{From a flux to a boundary row}
+The two nodal methods share a spatial operator. This makes changes in time
+integration interpretable. The third method evolves characteristic cell averages
+and allows a direct test of numerical damping. We first derive the nodal operator
+for both constant and variable depth.
+
+Place $N+1$ nodes $x_j=x_0+jh$ on the interval. Let $q_j\approx\eta(x_j,t)$
+and $v_j=\dot q_j$. Here $v$ measures the rate of elevation change. The fluid
+velocity in \eqref{eq:pde} is $u$. Approximate the flux at each face and integrate
+its difference across the cell to obtain
+\[
+ F_{j+1/2}=a(x_j+h/2)(q_{j+1}-q_j)/h,\qquad
+ h\ddot q_j=F_{j+1/2}-F_{j-1/2}.
+\]
+Taylor expansion of the difference gives $(a\eta_x)_x+O(h^2)$ after division
+by $h$ for smooth $a,\eta$. We eliminate the zero left endpoint and either
+eliminate the zero right endpoint or keep $q_N$ as an unknown.
+
+\paragraph{Radiation.} With a constant exterior at the right, the outward
+solution is $g_*(x-c_Rt)$, where $c_R=\sqrt{a(L)}$. Thus
+$\eta_t+c_R\eta_x=0$ at $L$. The sign matters. Multiplication of
+\eqref{eq:pde} by $\eta_t$ and integration by parts give
+\begin{equation}
+ E(t)=\tfrac12\int(\eta_t^2+a\eta_x^2)\dd x,\qquad
+ E'(t)=[a\eta_x\eta_t]_{x_0}^{L}=-c_R\eta_t(L,t)^2.
+ \label{eq:energy}
+\end{equation}
+With two fixed endpoints $E'=0$. This is the energy of the scalar wave
+equation. It provides uniqueness for smooth solutions by applying the identity
+to their difference and using the fixed left end.
+
+At the last half cell substitute the outgoing flux $-c_Rv_N$. With $a$ constant
+near the endpoint, the same formula follows from a centred ghost value
+$q_{N+1}=q_{N-1}-2hv_N/c_R$:
+\begin{equation}
+ \tfrac h2\ddot q_N=-F_{N-1/2}-c_Rv_N,\qquad
+ \mpb\ddot q+\cpb\dot q+\kpb q=0.
+ \label{eq:row}
+\end{equation}
+Here $\mpb$ is diagonal with entries $h$ except for the retained half cell.
+Only $\cpb_{NN}=c_R$ is nonzero for radiation, and $\cpb=0$ for fixed ends.
+The symmetric tridiagonal stiffness matrix is characterised by
+\[
+ q^\top\kpb q=\sum_{j=0}^{N-1}\frac{a_{j+1/2}}h(q_{j+1}-q_j)^2
+ \quad\text{with fixed zeros inserted.}
+\]
+The left endpoint makes $\kpb$ positive definite. Telescoping the flux terms
+gives the discrete analogue of \eqref{eq:energy}. The half-cell row after
+division by $h/2$ has an $O(h)$ local defect for a smooth solution in general.
+The interior order alone cannot certify an open-boundary error. We measure
+its reflected amplitude in Section~\ref{sec:boundary}.
+
+\paragraph{A hand check on the sign.}
+Use three nodes with $h=c_R=1$, $k=1/2$, initial elevation $(0,1,0)$ and
+zero rate. The two free accelerations are $-2$ and $2$.
+The first Taylor step gives $q^1=(0,3/4,1/4)$. The centred end update
+below gives $1.5q_2^2=2(1/4)+\frac12(3/4-1/4)=3/4$, so $q_2^2=1/2$.
+Reversing the loss sign would instead give $3/2$.
+The unit test checks both time levels, including the adjacent interior value.
+
+\clearpage
+\subsection{Stepping the nodal equations}
+Let $k=T/M$ for an integer step count $M$. Sample \eqref{eq:ic} to obtain
+$q^0,v^0$. With $\|p\|_B^2=p^\top Bp$, use the following two updates.
+
+\paragraph{Leapfrog (LF).} Taylor expansion at $t=0$ gives
+$q^1=q^0+kv^0-\frac12 k^2\mpb^{-1}(\kpb q^0+\cpb v^0)$.
+Centre both derivatives at $t_n$ in \eqref{eq:row}, multiply by $k^2$ and collect terms:
+\begin{equation}
+ (\mpb+\tfrac k2\cpb)q^{n+1}
+ =(2\mpb-k^2\kpb)q^n-(\mpb-\tfrac k2\cpb)q^{n-1}.
+ \label{eq:lf}
+\end{equation}
+The left side is diagonal. A boundary loss therefore costs no coupled solve.
+Let $d^{n+1/2}=(q^{n+1}-q^n)/k$ and
+$\bar q^{n+1/2}=(q^{n+1}+q^n)/2$. Multiplying the centred equation by
+$(q^{n+1}-q^{n-1})^\top/2$ gives
+\begin{align}
+ E^{n+1/2}-E^{n-1/2}
+ &=-k\left\|(q^{n+1}-q^{n-1})/(2k)\right\|_{\cpb}^2, \nonumber\\
+ 2E^{n+1/2}
+ &=\|d^{n+1/2}\|_{\mpb}^2+(q^{n+1})^\top\kpb q^n \nonumber\\
+ &=\|d^{n+1/2}\|_{\mpb-k^2\kpb/4}^2+\|\bar q^{n+1/2}\|_{\kpb}^2.
+ \label{eq:lfenergy}
+\end{align}
+Each squared difference is at most twice the sum of its endpoint squares.
+Counting each interior node twice and the last half cell once gives
+$q^\top\kpb q\le 4\cmax^2 q^\top\mpb q/h^2$ for $\cmax^2\ge\max a_{j+1/2}$.
+Thus $\cmax k/h<1$ is sufficient for positivity and stability, also on the
+variable profile. The fixed-grid modal condition can be sharper.
+
+\paragraph{Implicit midpoint (MP).}
+Integrate $\dot q=v$ and $\mpb\dot v=-\kpb q-\cpb v$ using endpoint
+averages. Write $w=(v^{n+1}+v^n)/2$. Substituting $q^{n+1}=q^n+kw$ gives
+\begin{equation}
+ (\mpb+\tfrac k2\cpb+\tfrac{k^2}4\kpb)w=\mpb v^n-\tfrac k2\kpb q^n,
+ \qquad v^{n+1}=2w-v^n .
+ \label{eq:mp}
+\end{equation}
+All three matrices have the signs needed for a positive definite left side.
+One factorisation suffices at fixed $h,k,a$ and boundary treatment.
+Taking the inner product of the velocity equation with $kw$ yields
+\[
+ E^{n+1}-E^n=-k\|w\|_{\cpb}^2,\qquad
+ 2E^n=\|v^n\|_\mpb^2+\|q^n\|_\kpb^2 .
+\]
+There is no step restriction for this estimate. Both methods have local
+time defects of order $k^2$ in derivative form for smooth grid solutions.
+The energy identities control growth, but give no guarantee of phase accuracy.
+
+\paragraph{A check without mode separation.}
+With $D_h$ the unscaled forward difference matrix on free nodes, we
+independently assemble $D_h^\top\operatorname{diag}(a_{j+1/2}/h)D_h$. On 13 intervals
+of width $0.25$, use positive squared speeds drawn uniformly from
+$[0.1,2]$ and seeded Gaussian initial vectors with zeros at both ends
+(seed 42). A dense matrix exponential gives a reference for the
+first-order system at $T=0.3$. Halving $k$ from $0.015$ to $0.001875$
+on that fixed grid gives successive maximum-norm elevation orders
+between $2.0000$ and $2.0008$ for both methods and both end conditions.
+In every case the relative defect in energy plus accumulated loss stays
+below $10^{-12}$. This test isolates temporal errors even when the
+boundary prevents a sine expansion.
+
+\clearpage
+\subsection{A conservative comparison in characteristic variables}
+For constant $H_0$, put $p=(\eta+H_0u/c_0)/2$ and
+$m=(\eta-H_0u/c_0)/2$. Equation~\eqref{eq:pde} gives
+$p_t+c_0p_x=0$, $m_t-c_0m_x=0$ and $\eta=p+m$. For the right-going pulse
+we take $p=f$, $m=0$ at launch. For the standing wave each carries half
+the initial elevation. Integrate the transport equations over a cell.
+Using the upstream states in the two fluxes~\cite{leveque} and a forward
+Euler step yields, for $\nu=c_0k/h$,
+\begin{equation}
+ p_j^{n+1}=(1-\nu)p_j^n+\nu p_{j-1}^n,\qquad
+ m_j^{n+1}=(1-\nu)m_j^n+\nu m_{j+1}^n .
+ \label{eq:fv}
+\end{equation}
+Adjacent cells use the same interface flux, so interior contributions cancel.
+At a zero-elevation end the incoming state is minus the outgoing state.
+At a radiating right end the incoming $m$ is zero. For $0\le\nu\le1$,
+convexity bounds the largest absolute characteristic value including these
+boundary updates. Expanding the right-going update gives
+$p_t+c_0p_x=\tfrac12c_0 h(1-\nu)p_{xx}+O(h^2)$ at fixed $\nu$ for smooth
+solutions. The positive diffusion accounts for a first-order loss of sharpness.
+In varying depth these characteristic variables couple. We restrict FV to
+the constant-depth comparisons.
+
+\subsection{Implementation and failure criteria}
+\begin{algorithm}[H]
+\caption{Compute a station minute and retain the diagnostic traces}\label{alg:station}
+\begin{algorithmic}[1]
+\Require Profile, pulse, station $D$, mesh $h$, final time $T$, scheme, end condition
+\State $M\gets\lceil T\cmax/(0.5h)\rceil$, \quad $k\gets T/M$
+\State Form face coefficients and endpoint rows, or integrate the initial cell means
+\State Store the initial station sample. Factor \eqref{eq:mp} once if using midpoint
+\For{$n=0,\ldots,M-1$}
+ \State Use the Taylor start for LF at $n=0$, otherwise the chosen update
+ \State Interpolate elevation to $D$ and record any energy and loss diagnostics
+\EndFor
+\State Interpolate the station trace to UTC minutes inside the search window
+\State Find the first adjacent qualifying pair, or return no detection
+\Ensure Waveform, detected time, checks against reference and observation
+\end{algorithmic}
+\end{algorithm}
+
+We integrate FV cell means analytically at launch and interpolate between
+cell centres at the buoy. For LF and MP we interpolate between nodes. Time
+interpolation is linear and the final step has the same length as all others.
+Any failed energy balance above $2\times10^{-10}$ relative to the initial value,
+any mismatch of the two independent detectors, or a significant reflected signal
+in a resolved open-domain run warrants investigation. These are numerical
+checks. Only $r_t$ tests the chosen ocean model.
+
+\paragraph{Solves and tolerances.}
+The event code uses the symmetric tridiagonal factors from LAPACK
+\texttt{DPTTRF} and solves with \texttt{DPTTRS} through SciPy.
+The independent standing-wave code uses the general tridiagonal LU pair
+\texttt{DGTTRF} and \texttt{DGTTRS}. Neither has an iterative tolerance.
+At steps $1,\lfloor M/2\rfloor,M$ we substitute the event solution of
+\eqref{eq:mp} back into the linear system. The largest infinity-norm
+residual divided by the right-hand-side norm is below $10^{-14}$.
+Factorisation and each subsequent solve cost $O(N)$ operations.

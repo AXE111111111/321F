@@ -1,0 +1,57 @@
+\section{What should a depth-only model predict?}\label{sec:question}
+
+The first question for a retrospective analyst is whether a single
+depth and a map distance can explain a recorded rise. If that estimate works,
+it provides a useful reference against which to judge a more expensive calculation.
+If it misses even when solved exactly, refining the mesh alone will not recover the
+measurement. The 2011 Tohoku event lets us test this distinction twice.
+
+\subsection{A primary test and a second path}
+
+\noindent\begin{minipage}[t]{.44\linewidth}\vspace{0pt}\RaggedRight
+\lead{Question.} At DART 21418, does a one-dimensional wave launched at the
+earthquake origin, with depth fixed by the station catalogue, predict the start of
+a sustained positive rise to within three minutes?
+
+\smallskip
+The event table gives 05:46:23 UTC on 11 March 2011 and
+$38.322^\circ$\,N, $142.369^\circ$\,E~\cite{noaa}. We take these as our clock
+and spatial origin. The chosen depth is independent of the recorded rise.
+The two clock minutes used for detection are defined in
+Section~\ref{sec:observations}.
+\end{minipage}\hfill
+\begin{minipage}[t]{.525\linewidth}\vspace{0pt}
+\centering\includegraphics[width=\linewidth]{sites.pdf}
+\captionsetup{hypcap=false}\captionof{figure}{Two prescribed spherical arcs from the epicentre. Darker blues
+denote deeper water in ETOPO~\cite{etopo}. The arcs are distance proxies. They do
+not trace observed wave paths.}\label{fig:sites}
+\end{minipage}
+
+\begin{table}[htbp]
+\caption{Event-specific DART metadata~\cite{noaa} and derived distances $D$.
+Each catalogue depth $H_0$ is held constant along its own reference arc.}\label{tab:geo}
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Station & Latitude (N) & Longitude (E) & $D$ (km) & $H_0$ (m) & $c_0$ (m/s)\\
+\midrule
+21418 & $38.718^\circ$ & $148.698^\circ$ & 552.256 & 5,500 & 232.282\\
+21413 & $30.528^\circ$ & $152.123^\circ$ & 1,244.140 & 5,874 & 240.050\\
+\bottomrule\end{tabular}
+\end{table}
+
+For latitude $\phi$ and longitude $\lambda$ in radians we calculate
+\[ D=2R\arcsin\sqrt{\sin^2(\Delta\phi/2)+
+\cos\phi_1\cos\phi_2\sin^2(\Delta\lambda/2)} \]
+on a sphere of radius
+$R=6{,}371$\,km. We keep full precision until display. We make a second, within-event
+comparison at 21413, where the distance is more than twice as long.
+
+\subsection{What would change the conclusion?}
+Write $r_t=t_{\rm model}-t_{\rm obs}$ for the difference of detected clock times.
+The criterion $|r_t|\le180$\,s allows three sampling intervals in either direction.
+It is a retrospective resolution target, with no operational status. A missing pair
+leaves the residual undefined. The fallback question is confined to the first
+station and an exact pulse~\cite{pack}. We then change the boundary, depth,
+and source assumptions one at a time. A timing match becomes informative only
+if the numerical error is small on the scale of the detector and its dependence
+on these choices is visible.

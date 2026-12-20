@@ -1,0 +1,48 @@
+\section{Reproduction and question history}\label{app:repro}
+
+\subsection*{C1.\quad From a proposed question to a test}
+\lead{Q0.} Can shallow-water speed explain a measured travel time to one
+receiver? The draft memo left the station, threshold and depth open.
+A travel time fitted to the same measurement could always seem successful.
+
+\smallskip
+\lead{Q1.} With the depth fixed at 5,500\,m, can the prescribed 21418
+path reproduce the first sustained rise within three minutes?
+The original deck specified the positive pair and an ideal pulse. This change
+makes a miss possible. The level and window are retrospective choices.
+
+\smallskip
+\lead{Q2.} Can the measured gap survive a numerical error check, an
+active boundary, measured relief and a second path?
+The early exact solution already missed by twelve minutes. The class feedback
+motivated the short-domain comparison and an additional spatial method.
+The transfer experiment separates an unadjusted prediction from an
+exploratory fit. Section~\ref{sec:end} states the next decisive test.
+
+\subsection*{C2.\quad From an empty output directory}
+From the extracted archive root run the following commands with Python 3.12
+in a fresh environment. The first installs dependencies. Subsequent commands
+are offline. The full run includes the tests and regenerates the figures,
+including the map and the frames for the animation.
+\begin{quote}\small
+\code{python -m pip install -r requirements.txt}\\
+\code{python code/tests.py}\\
+\code{python code/run_all.py}
+\end{quote}
+The reference environment used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0,
+Matplotlib 3.10.8 and Pillow 13.0.0. The event solver uses double precision.
+The only random check uses seed 42. The run builds a fresh temporary
+directory and publishes its files to \code{code/results} after validation.
+The run record is \code{verification.json}. Rendering may depend on fonts.
+
+\subsection*{C3.\quad Data record}
+The \code{code/data/dart} directory archives the 21418 and 21413 metre
+files for 1--20 March, tidal-analysis records and the NOAA catalogue.
+\code{code/data/etopo} contains the native elevation subset for the two arcs,
+a separate reduced map raster and a script to rebuild the subset from
+N45E135 and N45E150. Both sources were accessed on 14 December 2026.
+The data READMEs give URLs, checksums, units, coverage, missing-value rules
+and terms. NOAA grants unrestricted access to the DART collection
+(\href{https://doi.org/10.7289/V5F18WNS}{doi:10.7289/V5F18WNS}) and
+releases ETOPO under CC0~1.0. Both are provided without warranty.
+The derived profiles and results are our analysis. NOAA does not endorse it.

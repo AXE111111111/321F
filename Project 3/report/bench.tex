@@ -1,0 +1,172 @@
+\section{Verification on a bounded interval}\label{sec:bench}
+
+The observational residual combines errors from the ocean model and its numerical solution.
+To separate them, first remove the uncertain source and path.
+On $[0,1]$ with unit speed and zero elevation at both ends, prescribe
+$\eta=\sin(m\pi x)\cos(m\pi t)$, initially at rest.
+Write $h=1/N$, $k=T/M$, $\nu=k/h$ and $\xi=m\pi/N$.
+All measurements below use full grid updates.
+Closed-form modes supply independent predictions.
+
+\subsection{Separating space and time}
+
+The centred second difference multiplies a grid sine by $-\omega_h^2$,
+where $\omega_h=2\sin(\xi/2)/h$. Thus the exact time multiplier on this
+grid is $\cos(\omega_h T)$. For upwind finite volumes (FV), join the
+right-going cell averages to the negatives of the left-going averages
+in reverse order. At each join the incoming characteristic equals the
+negative outgoing one, enforcing zero elevation. On this periodic array
+of length $2N$, the semidiscrete upwind generator has eigenvalue
+$\lambda_h=(e^{-i\xi}-1)/h$. Recombining the two waves gives the elevation
+multiplier $\exp(T\operatorname{Re}\lambda_h)\cos(T\operatorname{Im}\lambda_h)$.
+The starting cell means are exact integrals of the sine divided by $h$.
+
+For $m=1$, $T=3/8$, use the maximum absolute elevation error $e$ over
+interior nodes or cell means. For space, fix $M=15{,}360$ and double $N$
+from 16 to 256. Compare against the corresponding continuum values.
+The discrepancy from exact grid evolution stays below $0.62\%$ of the
+pure spatial error in all 15 runs. For time, fix $N=64$ and double $M$
+from 32 to 512. Compare directly with the grid multipliers above.
+This choice matters. With leapfrog, doubling $M$ from 32 to 64
+\emph{increases} the continuum error from $4.78\times10^{-5}$ to
+$9.39\times10^{-5}$ as two phase errors cease to cancel. The isolated
+time error falls from $6.15\times10^{-5}$ to $1.54\times10^{-5}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/bench_convergence.pdf}
+\caption{Five levels of separated refinement for $\sin(\pi x)\cos(\pi t)$ at
+$T=3/8$. Each step right halves $h$ at fixed $k$ or halves $k$ at fixed $h$.
+Leapfrog and midpoint overlap in space because they share a stencil.
+The temporal panel uses each method's exact semidiscrete solution.}
+\label{fig:bench-conv}
+\end{figure}
+
+On the finest pair, $p=\log_2(e_{\rm coarse}/e_{\rm fine})$ rounds to
+$2.000$ in both directions for the centred methods. FV gives $0.985$ in
+space and $1.007$ in time. Its spatial order rises from $0.832$ on the
+coarsest pair as higher terms in the exponential damping become smaller.
+These orders apply to this smooth wave. The pulse used at the buoy has
+jumps in its second derivative.
+
+\subsection{A high mode can expose an unstable step}
+
+Let $z=k\omega_h$. Substitution of $q^n=G^n q^0$ in leapfrog gives
+$G^2-(2-z^2)G+1=0$. For $0<z<2$ the roots are distinct and lie on
+the unit circle. At $z=2$ a double root permits linear growth.
+Above it one root grows in modulus beyond one. For FV the factor is
+$G=1-\nu+\nu e^{-i\xi}$, so $|G|^2=1-4\nu(1-\nu)\sin^2(\xi/2)$.
+Midpoint applies $(1+iz/2)/(1-iz/2)$ and its conjugate to the oscillator,
+preserving the discrete energy at any step.
+
+Take $m=63$, $N=64$. At $\nu=0.95$ the peak elevation norms over
+steps 1--100, divided by their initial norms, are $0.99995$ (leapfrog),
+$0.99981$ (midpoint) and $0.89886$ (FV). Only the instability experiment
+bypasses the explicit step guards. At $\nu=1.05$, $z=2.099$,
+so bounded leapfrog or FV oscillations throughout a sufficiently long run
+would challenge the predicted growth. The measured peaks are
+$9.27\times10^{26}$ and $2.52\times10^3$, respectively. Midpoint stays
+below one and its maximum relative energy drift is below $10^{-12}$
+across four step sizes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/bench_stress.pdf}
+\caption{Instability test with $h=1/64$, $k=\nu h$ and $T=100k$.
+At left, cancellation between travelling waves briefly reduces the FV
+elevation even as the characteristic amplitudes grow.
+At right, all four midpoint energy traces coincide with unity to plotting
+precision. The energy test alone says nothing about timing.}
+\label{fig:bench-stress}
+\end{figure}
+
+\subsection{Phase and amplitude over fifty periods}
+
+A bounded mode can still move at the wrong speed. Write $\alpha$ for the
+positive angle advanced in one step. The factors above give
+\[
+ \alpha_{\rm LF}=2\arcsin(z/2),\qquad
+ \alpha_{\rm MP}=2\arctan(z/2),\qquad
+ \alpha_{\rm FV}=\arg(1-\nu+\nu e^{i\xi}).
+\]
+For $m=8$, $N=80$, $T=12.5$, the continuum phase is $100\pi$.
+We measure phase by projecting onto the initial sine. If $a_n,b_n$
+are the normalised displacement and rate coefficients, midpoint uses
+$a_n-i b_n/\omega_h$. Leapfrog obtains the missing quadrature from the
+previous displacement, using
+$a_n+i(a_{n-1}-a_n\cos\alpha)/\sin\alpha$ for $n\ge1$.
+For FV use the conjugate of the unfolded Fourier coefficient divided by its
+initial value. We unwrap each angle from zero and record the modulus.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/bench_fidelity.pdf}
+\caption{Fifty periods of mode 8 at $h=1/80$, $k=1/160$ and $T=12.5$.
+Signed phase error compares the numerical phase with $8\pi t$.
+FV follows the exact phase at this Courant number while nearly erasing
+the measured component. The centred methods retain unit amplitude.}
+\label{fig:bench-fid}
+\end{figure}
+
+At $\nu=1/2$ leapfrog and midpoint lag by $0.970$ and $1.926$ radians.
+Midpoint's relative energy drift remains below $10^{-12}$. FV has
+$1-\nu+\nu e^{i\xi}=e^{i\xi/2}\cos(\xi/2)$ here. Its phase is exact,
+yet its amplitude after 2,000 steps is $\cos^{2000}(\pi/20)=1.74\times10^{-11}$
+to three significant figures. Changing $\nu$ to $0.4$ or $0.625$ gives
+FV phase errors of $-0.626$ and $+0.489$ radians. The exact angle at
+$1/2$ is a cancellation specific to that step ratio. A phase computed
+from such a small component would be unreliable in a noisy record.
+
+\subsection{Work at a common accuracy}
+
+Return to mode 1 and $T=3/8$. Require an absolute elevation error of at
+most $10^{-4}$ simultaneously at $x=j/16$, $j=1,\ldots,15$.
+Each location is a node on every tested grid. FV estimates the same
+point value by averaging the two adjacent cell means. Starting at $N=16$,
+double $N$ at fixed $\nu$ until the target is met.
+This tests computational cost, independently of the order study.
+
+Count scalar rows evaluated in the spatial sweeps and record factorisations
+and solves separately. Each centred sweep has $N-1$ rows, including the
+leapfrog startup sweep. The FV sweep updates $2N$ characteristic values.
+The tridiagonal midpoint solve uses one reusable LU factorisation.
+Matrix setup, initialisation, vector arithmetic outside the sweeps,
+sampling and plotting are excluded. The counts measure solver work and
+cannot be converted directly to ratios of running times.
+
+\begin{table}[htbp]
+\caption{First tested grid passing the same 15-point test against the
+exact sine at $T=3/8$ with $h=1/N$, $k=T/M$. The final column gives
+factorisations and solves. The aligned $\nu=1$ run tests how strongly
+the work comparison depends on the step choice.}
+\label{tab:bench-cost}
+\centering\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+$\nu$ & Method & $N$ & $M$ & Maximum error & Sweep rows & LU / solves\\
+\midrule
+$0.5$ & Leapfrog & 64 & 48 & $8.196\times10^{-5}$ & 3,024 & 0 / 0\\
+& Midpoint & 128 & 96 & $4.098\times10^{-5}$ & 12,192 & 1 / 96\\
+& Upwind FV & 4,096 & 3,072 & $8.647\times10^{-5}$ & 25,165,824 & 0 / 0\\
+\addlinespace
+$1$ & Leapfrog & 16 & 6 & $<10^{-13}$ & 90 & 0 / 0\\
+& Midpoint & 128 & 48 & $8.195\times10^{-5}$ & 6,096 & 1 / 48\\
+& Upwind FV & 128 & 48 & $3.842\times10^{-5}$ & 12,288 & 0 / 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Leapfrog needs the fewest rows in both tests. At $\nu=1$, each
+finite-grid Dirichlet mode satisfies $z<2$ and
+$\alpha_{\rm LF}=\xi$, explaining the roundoff-level error.
+FV shifts every characteristic by one cell per step, leaving only the
+point reconstruction error. Its work falls by a factor of 2,048.
+A single step size cannot align all local speeds in variable water depth.
+
+\paragraph{Independent implementation check.}
+For $m=1,13,63$ at $N=64$, $M=127$, $\nu=0.55$, the benchmark and event
+solvers agree within $2\times10^{-14}$ in final elevation on all 63
+interior nodes or the first 63 FV cells. The last FV centre is omitted
+because the event sampler requires a right neighbour. This comparison
+tests the two wall implementations and linear solvers under constant
+coefficients. The open boundary needs its own returning-wave test.

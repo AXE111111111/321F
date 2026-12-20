@@ -1,0 +1,112 @@
+\section{AI transparency log}\label{app:audit}
+
+\subsection*{\textcolor{accent}{A1.} Scope and responsibility}
+The project inputs were Team F's Week 13 slides, the earlier question memo
+and mathematical notes, instructor feedback and the course materials.
+The team supplied the P2 report and Beamer sources for typography.
+The P3 analysis uses new computations. No previous contribution statement
+or signature was reused.
+
+On 14 December 2026, OpenAI ChatGPT was used extensively
+to retrieve the NOAA files, develop and run the Python implementations,
+derive and check equations, design the additional experiments, produce
+figures and an animation, and draft and typeset this report and the slides.
+The tools also helped compare outputs and revise explanations.
+The numerical cross-checks below use different mathematical routes.
+They do not constitute independent human sign-off. The individual records
+in Appendix~\ref{app:ics} are reserved for the members' own decisions,
+reviews and disclosure of any additional assistance.
+
+\subsection*{\textcolor{accent}{A2.} Three material claims}
+
+\lead{1. A transient can be misdated as a sustained rise.}\quad
+AI-assisted parsing and thresholding could bridge missing minutes or take
+the second qualifying sample. A disagreement between raw-minus-tide
+and the supplied residual, or acceptance of a single final reading, would
+challenge the rule. Both routes give 06:15 at 21418. At 21413 neither
+finds a primary-window pair. The extended window gives 07:03.
+The hand sequence in Section~\ref{sec:observations} and the equality,
+gap and endpoint cases in \code{observations.verify} check the indexing.
+\emph{Accepted} for this UTC rule. Printed precision and the retrospective
+threshold still limit interpretation. See \code{dart_summary.csv}.
+
+\medskip
+\lead{2. A radiation condition eliminates all reflection.}\quad
+The AI-assisted closure requires the outgoing sign and a half mass at the
+right. The hand calculation in Section~\ref{sec:method} and the unit
+test in \code{tests.py} check both. A driven four-cell wavelength gives
+$|\mathcal R|=0.139$ (LF) or $0.172$ (MP), well above roundoff.
+\emph{Rejected} as a grid claim. The continuum result holds for the uniform
+exterior. The small measured return for a resolved pulse depends on its
+spectrum. See \code{reflection.csv} and \code{boundary.csv}.
+
+\medskip
+\lead{3. Keeping the original launch preserves its direction.}\quad
+Reusing the elevation rate in an AI-assisted depth experiment can introduce
+a left-going component. Equation~\eqref{eq:split} checks this algebraically.
+At 21418 the negative component is $-0.697f$. Restoring the local speed
+moves the minute from 06:34 to 06:35 for both schemes and four meshes.
+\emph{Modified}. Retain both runs, identify the incoming component and
+make no claim about actual rupture velocities. See \code{variable.csv}.
+
+\clearpage
+\subsection*{\textcolor{accent}{A3.} Challenges to the calculation}
+
+\begin{table}[H]
+\caption{Checks against the four course audit prompts. The thresholds below
+are regression checks on the archived experiment. They are not confidence
+intervals or preregistered tests.}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{.225\linewidth}
+>{\RaggedRight\arraybackslash}X>{\RaggedRight\arraybackslash}p{.31\linewidth}@{}}
+\toprule
+Risk & Alternative route & Evidence and outcome\\
+\midrule
+Sign or final time &
+Solve the last LF row by hand for $k=1/2$.
+Also check $k=T/M$ and the final snapshot time against $T$. &
+The second free-node end value is $1/2$. The movie ends at 3,300\,s.
+See \code{test_near_boundary_hand} and \code{movie_metadata.json}.\\
+\addlinespace[6pt]
+Order or stability &
+Hold one resolution fixed. Check exact grid multipliers and
+give the highest mode a chance to fail. For MP check energy
+directly at four Courant numbers. &
+Section~\ref{sec:bench} and Appendix~\ref{app:tables} separate
+the two errors. Both explicit methods grow at $\nu=1.05$.
+MP retains its energy bound.\\
+\addlinespace[6pt]
+Source assumptions &
+Match both coordinates and depths against the event table~\cite{noaa}.
+Compare the suggested constant-$H$ reduction~\cite{pack} with
+the conservative product derivative. &
+\code{test_noaa_clock} checks metadata. The exact variable-coefficient
+mode in Section~\ref{sec:depth} checks the term absent from
+$a\eta_{xx}$ alone.\\
+\addlinespace[6pt]
+What would overturn a claim? &
+Use an image solution and an independent driven solve.
+Inspect the open boundary with short waves where a failure
+is plausible. &
+The reflected amplitude exceeds $10\%$ at four cells per wavelength.
+This counterexample rules out perfect grid transparency.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{\textcolor{accent}{A4.} Which parts require mathematical ownership?}
+The model choice, detector, launch and boundary formulas, treatment of
+rejected claims, sampling logic and interpretation require explanation by
+the team. The project code implements the update loops. NumPy provides
+array operations and interpolation. SciPy provides the direct solves and
+dense exponential used as checks. Matplotlib and Pillow render the static
+and moving figures. Tool-generated code and prose require member review
+before attestation.
+
+\paragraph{Review path.}
+Start with the $0.10$\,m decision in the raw record. Follow one step
+of \eqref{eq:lf} and one solve of \eqref{eq:mp}. Compare
+the computed open-boundary loss with the energy change. Finally,
+vary the fitted shortening within $I_{21418}$ and inspect its transfer.
+Each step identifies an assumption that could change the answer.
+The individual statements record which checks each person actually performed.

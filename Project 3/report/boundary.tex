@@ -1,0 +1,160 @@
+\section{Can the boundary change the answer?}\label{sec:boundary}
+\subsection{An error small enough to protect the minute}
+At 21418 we first retain the two distant zero endpoints. The exact pulse
+is available at all 41 measurement times. Write $y_i$ for the exact samples
+and $\hat y_i$ for the numerical values from Algorithm~\ref{alg:station}.
+For a detector that compares individual samples with $\theta$, we have
+\begin{equation}
+ \max_i|\hat y_i-y_i|<\min_i|y_i-\theta|
+ \quad\Longrightarrow\quad
+ \mathbf 1_{\hat y_i\ge\theta}=\mathbf 1_{y_i\ge\theta}\quad\text{for every }i .
+ \label{eq:margin}
+\end{equation}
+Indeed, a changed decision would require at least the distance to the
+threshold at that sample. All pairs and the first qualifying minute are
+therefore preserved. The right side of the inequality is $0.0252139$\,m,
+attained at 06:27. It measures sensitivity to numerical error on this
+sampling grid. Observational uncertainty is a different quantity.
+
+\begin{table}[htbp]
+\caption{Largest absolute discrepancy in metres from the analytic 21418 pulse
+at the 41 UTC minutes, $T=3{,}300$\,s, $k=T/M$. LF and MP date the rise to
+06:27 on every mesh. The final column gives the FV detection.}
+\label{tab:core}
+\centering\small
+\begin{tabular*}{.965\linewidth}{@{}r@{\extracolsep{\fill}}rrrrrr@{}}\toprule
+$h$ (km) & $M$ & $k$ (s) & LF & MP & FV & FV time (UTC)\\
+\midrule
+2 & 767 & 4.3025 & 0.01141 & 0.01947 & 0.27720 & 06:26\\
+1 & 1,534 & 2.1512 & 0.00319 & 0.00567 & 0.16619 & 06:27\\
+0.5 & 3,067 & 1.0760 & 0.00124 & 0.00200 & 0.09162 & 06:27\\
+0.25 & 6,133 & 0.5381 & 0.00047 & 0.00076 & 0.04819 & 06:27\\
+\bottomrule\end{tabular*}
+\end{table}
+
+Even the largest centred-method error meets \eqref{eq:margin}. The analytic
+residual of $2{,}437-1{,}717=720$\,s survives both discretisations.
+FV on the coarsest grid raises the leading shoulder early enough to
+change the decision. The 1\,km FV result shows why the implication
+cannot be reversed. Its detected minute agrees, yet the largest error is
+over six times the margin. At that spacing the peak of the numerical trace
+is only $0.8284$\,m for a $1$\,m pulse. The joint refinement here tests the
+actual sampling procedure. It cannot replace Section~\ref{sec:bench}'s
+separated order measurements.
+
+\subsection{A boundary the pulse actually reaches}
+The long reference interval protects the first arrival but cannot demonstrate
+that an endpoint passes outgoing waves. Move only the right end to
+$L=620$\,km. This places an artificial cut in open water $67.74$\,km beyond
+the station. A fixed cut reverses the sign of the returning elevation.
+The image solution has station trace
+\[
+ \eta_{\rm fix}(D,t)=f(D-c_0t)-f(2L-D-c_0t).
+\]
+The two terms cancel at $x=L$. The image initially vanishes throughout
+the domain, and the distant left end remains undisturbed. For an outgoing
+right end the first term alone satisfies the boundary condition.
+
+In the constant-depth FV update, the right-going trace cannot depend on
+the positions of downstream faces. Setting the incoming characteristic
+to zero therefore gives exactly the same station trace as in the long
+domain for this experiment. That comparison cancels the diffusion seen
+in Table~\ref{tab:core}.
+
+\clearpage
+\subsection{The signal after the direct pulse}
+The incident tail passes the buoy at $(D+W)/c_0=2{,}894.14$\,s.
+The first reflected disturbance returns at $t_r=(2L-D)/c_0=2{,}960.81$\,s
+and the reflected trough at $t_r+W/(2c_0)=3{,}219.12$\,s.
+The interval $[t_r,T]$ contains the trough and only part of the returning
+tail. It isolates contamination at the station without changing the detector.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{evolution.pdf}
+\caption{The final 215\,km of the short domain during the LF experiment,
+$h=1$\,km and $k=2.151$\,s. Circles sample the corresponding analytic fields
+every 10\,km. The trough crosses the station only for a fixed end.
+The animation in \code{boundary.gif} uses the same saved time levels.}
+\label{fig:field}
+\end{figure}
+
+For each scheme, compare like grids and step sizes. Define
+$B_h=\max_{t_n\in[t_r,T]}|q_{\rm short}(D,t_n)-q_{\rm far}(D,t_n)|$,
+using linear spatial interpolation, without rounding to whole minutes.
+A zero-elevation cut gives $B_h=0.999945$\,m for LF and $0.999665$\,m
+for MP at 1\,km. This is the correct solution of the wrong exterior problem
+if the goal is free transmission.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.935\linewidth]{boundary.pdf}
+\caption{At 21418 the radiating and distant traces nearly coincide on the
+metre scale. The right panel resolves their difference in millimetres.
+Both runs use $h=1$\,km, $M=1{,}534$, $T=3{,}300$\,s. The shaded window
+defines $B_h$.}\label{fig:boundary}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Open-end $B_h$ in millimetres on the same time grids as
+Table~\ref{tab:core}. Halving $h$ cuts the LF and MP return by roughly four.}
+\begin{tabular*}{.88\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}\toprule
+$h$ (km) & 2 & 1 & 0.5 & 0.25\\ \midrule
+LF & 0.28681 & 0.07506 & 0.01975 & 0.00505\\
+MP & 0.38062 & 0.09526 & 0.02579 & 0.00668\\
+\bottomrule\end{tabular*}
+\end{table}
+
+
+
+\clearpage
+\subsection{How much does the discrete radiating end reflect?}
+A right-going continuum wave leaves exactly. The discrete endpoint and the
+interior stencil can, however, assign different ratios of slope to rate.
+To quantify this mismatch, consider a constant-speed neighbourhood of the cut.
+For $0<\xi<\pi$ write
+\[
+ q_j^n=e^{-in\alpha}
+ \left(e^{i(j-N)\xi}+\mathcal R e^{-i(j-N)\xi}\right).
+\]
+The incoming amplitude relative to the incident wave is $\mathcal R$.
+At the boundary the centred ghost derivative is
+$i\sin\xi(1-\mathcal R)/h$. The effective rate is
+$-i\omega_*(1+\mathcal R)$, where LF takes
+$\omega_*=\sin\alpha/k$ and MP takes $\omega_*=2\tan(\alpha/2)/k$.
+The latter follows by dividing the time difference by the endpoint average
+of the harmonic in the midpoint rule. Equating the derivative to minus
+the rate divided by $c_0$ gives
+\begin{equation}
+ \mathcal R=\frac{\delta-\gamma}{\delta+\gamma},\qquad
+ \delta=\cos(\xi/2),\qquad
+ \gamma=\frac{h\omega_*}{2c_0\sin(\xi/2)}=
+ \begin{cases}
+ \sqrt{1-\nu^2\sin^2(\xi/2)},&\mathrm{LF},\\
+ 1,&\mathrm{MP}.
+ \end{cases}
+ \label{eq:reflection}
+\end{equation}
+We used the phase relations of Section~\ref{sec:bench}. At fixed $\nu<1$
+the leading terms are $-(1-\nu^2)\xi^2/16$ and $-\xi^2/16$.
+Thus short waves remain vulnerable even for a stable calculation.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{reflection.pdf}
+\caption{Left, \eqref{eq:reflection} (lines) and a driven boundary solve
+(markers) for $\nu=0.5$ and 113 intervals. Right, LF half-step energy and
+cumulative loss at the short open end, normalised by the first half-step
+energy. The sum stays constant as the wave exits ($h=1$\,km,
+$k=2.151$\,s, $T=3{,}300$\,s).}\label{fig:reflection}
+\end{figure}
+
+\paragraph{Two attempts to falsify the closure.}
+Drive the left node with a unit harmonic, insert the temporal factors into
+the assembled equations and solve the complex tridiagonal system.
+The last two amplitudes determine the incident and reflected waves by a
+$2\times2$ solve. For nine wavelengths from 3 to 160 cells, the largest
+absolute discrepancy in $\mathcal R$ across both schemes is below
+$2\times10^{-15}$. At four cells per wavelength, $|\mathcal R|$ is
+$0.139$ for LF and $0.172$ for MP. Separately, the largest relative
+defect in energy plus cumulative outflow for the two 1\,km open pulses
+is below $4\times10^{-13}$. This second test detects an incorrect loss
+sign even if the reflection magnitude is small.

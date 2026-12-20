@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% ---- type: Palatino text + math (URW Palladio via mathpazo, true small caps), as in P1 FINAL -------------
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[sc]{mathpazo}
+\linespread{1.05}
+\renewcommand{\ttdefault}{txtt}            % monospaced companion with Palatino-like colour (txfonts)
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm, headheight=14pt, headsep=8mm, footskip=12mm}   % template: margin=2.5cm
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{bm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{mdframed}
+\usepackage{array}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[protrusion=true,expansion=true,tracking=true,kerning=true]{microtype}
+\else
+  % tectonic/XeTeX: expansion unsupported; keep protrusion/tracking/kerning
+  \usepackage[protrusion=true,expansion=false,tracking=true,kerning=true]{microtype}
+\fi
+\usepackage[section]{placeins}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{fancyhdr}
+\setlength{\emergencystretch}{1.5em}
+\usepackage{hyperref}
+\usepackage{xurl}
+\urlstyle{same}
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+
+% ---- palette (identical to P1 / the slides) ---------------------------------------------------------------------
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{accent}{HTML}{23426B}
+\definecolor{muted}{HTML}{4B5563}
+\definecolor{note}{HTML}{374151}
+\definecolor{hairline}{HTML}{C9CDD2}
+\definecolor{formbg}{RGB}{250,250,245}       % course template colours (kept defined)
+\definecolor{formframe}{RGB}{180,170,140}
+\definecolor{todo}{RGB}{156,74,60}
+\AtBeginDocument{\color{ink}}
+
+\newmdenv[backgroundcolor=formbg,linecolor=formframe,linewidth=0.8pt,roundcorner=3pt,
+  innermargin=5pt,outermargin=5pt,innertopmargin=8pt,innerbottommargin=8pt]{formbox}
+
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Can a one-dimensional wave explain the Tohoku arrivals?},pdfauthor={Team F},
+  pdfsubject={MTH321 Project 3 (Authentic Topic 2, PDE IBVP)}}
+\graphicspath{{figures/}}
+
+% ---- headings: navy numbers, small-caps subsections, one hairline under sections ---------------------------
+\titleformat{\section}[block]{\normalfont\Large\color{ink}}{\color{accent}\thesection}{0.9em}{}
+  [\vspace{1.2ex}{\color{hairline}\titlerule[0.4pt]}]
+\titleformat{name=\section,numberless}[block]{\normalfont\Large\color{ink}}{}{0pt}{}
+  [\vspace{1.2ex}{\color{hairline}\titlerule[0.4pt]}]
+\titlespacing*{\section}{0pt}{3.0ex plus 1ex minus .2ex}{2.0ex plus .3ex}
+\titleformat{\subsection}{\normalfont\large\scshape\color{ink}}{\color{accent}\thesubsection}{0.9em}{}
+\titlespacing*{\subsection}{0pt}{14pt plus 4pt minus 2pt}{6pt plus 1pt}
+\titleformat{\subsubsection}{\normalfont\itshape}{\thesubsubsection}{0.8em}{}
+\titleformat{\paragraph}[runin]{\normalfont\itshape\color{ink}}{}{0pt}{}[\upshape\hspace{0.15em}]
+\titlespacing*{\paragraph}{0pt}{1.4ex plus .5ex minus .2ex}{0.6em}
+\newcommand{\sectionbreak}{\Needspace{8\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace{7\baselineskip}}
+\newcommand{\lead}[1]{{\scshape\color{accent}#1}}   % small-caps run-in label
+\newcommand{\runin}[1]{\textit{#1}}                 % run-in labels in the body: italic, not bold
+
+% ---- table of contents ----------------------------------------------------------------------------------------
+\makeatletter
+\renewcommand{\l@section}[2]{\addpenalty{-\@highpenalty}\vskip 0.55em plus 1pt
+  {\parindent\z@\rightskip\@pnumwidth\parfillskip -\@pnumwidth
+   \leavevmode\normalsize\@tempdima 1.6em\advance\leftskip\@tempdima\hskip -\leftskip
+   {\color{ink}#1}\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss\color{ink}#2}\par}}
+\renewcommand{\@dotsep}{1000}                      % no leader dots
+\makeatother
+
+% ---- running heads -------------------------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{muted}\textsc{tohoku arrivals}\ \textperiodcentered\ \textsc{team f}}
+\fancyhead[R]{\footnotesize\color{muted}\itshape\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{\thesection\quad #1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\color{muted}\thepage}}
+
+% ---- captions, tables, lists ---------------------------------------------------------------------------------
+\DeclareCaptionFont{accent}{\color{accent}}
+\DeclareCaptionFont{note}{\color{note}}
+\DeclareCaptionFont{ink}{\color{ink}}
+\captionsetup{font=small,labelfont={sc,accent},textfont={normalfont,ink},labelsep=period,
+  justification=raggedright,singlelinecheck=false,margin=0pt}
+\captionsetup[table]{skip=6pt,position=top}
+\captionsetup[figure]{skip=6pt}
+\captionsetup[algorithm]{font=small,labelfont={sc,accent},textfont={normalfont,ink},format=hang}
+\setlength{\heavyrulewidth}{0.6pt}\setlength{\lightrulewidth}{0.35pt}\setlength{\cmidrulewidth}{0.35pt}
+\setlength{\aboverulesep}{0.4ex}\setlength{\belowrulesep}{0.6ex}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\apptabfont}{\small}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{label={\color{muted}\textendash}}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 3pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\newtheoremstyle{palplain}{1.2ex plus .4ex}{1.2ex plus .4ex}{\itshape}{0pt}{\scshape\color{accent}}{.}{0.5em}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\color{muted}(#3)}}}
+\newtheoremstyle{paldef}{1.2ex plus .4ex}{1.2ex plus .4ex}{\normalfont}{0pt}{\scshape\color{accent}}{.}{0.5em}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\color{muted}(#3)}}}
+\newtheoremstyle{palremark}{1.0ex plus .4ex}{1.0ex plus .4ex}{\normalfont}{0pt}{\itshape}{.}{0.5em}{}
+\theoremstyle{palplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{paldef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{palremark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---- algorithm style ---------------------------------------------------------------------------------------
+\algrenewcommand{\algorithmicrequire}{\textsc{Input:}}
+\algrenewcommand{\algorithmicensure}{\textsc{Output:}}
+\algrenewcommand{\algorithmicend}{\textsc{end}}\algrenewcommand{\algorithmicdo}{\textsc{do}}
+\algrenewcommand{\algorithmicwhile}{\textsc{while}}\algrenewcommand{\algorithmicfor}{\textsc{for}}
+\algrenewcommand{\algorithmicforall}{\textsc{for all}}\algrenewcommand{\algorithmicloop}{\textsc{loop}}
+\algrenewcommand{\algorithmicrepeat}{\textsc{repeat}}\algrenewcommand{\algorithmicuntil}{\textsc{until}}
+\algrenewcommand{\algorithmicprocedure}{\textsc{procedure}}\algrenewcommand{\algorithmicfunction}{\textsc{function}}
+\algrenewcommand{\algorithmicif}{\textsc{if}}\algrenewcommand{\algorithmicthen}{\textsc{then}}
+\algrenewcommand{\algorithmicelse}{\textsc{else}}\algrenewcommand{\algorithmicreturn}{\textsc{return}}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\textcolor{muted}{\# #1}}
+\makeatletter   % algorithm float: booktabs-weight rules instead of the default 0.8pt rules
+\renewcommand\fs@ruled{\def\@fs@cfont{\small\scshape\color{accent}}\let\@fs@capt\floatc@ruled
+  \def\@fs@pre{\hrule height\heavyrulewidth depth0pt \kern3pt}%
+  \def\@fs@post{\kern3pt\hrule height\lightrulewidth\relax}%
+  \def\@fs@mid{\kern3pt\hrule height\lightrulewidth\kern3pt}%
+  \let\@fs@iftopcapt\iftrue}
+\makeatother
+
+\newcommand{\GD}{\Gamma_D}
+\newcommand{\GB}{\Gamma_B}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\setcounter{tocdepth}{2}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\cmax}{c_{\max}}
+\newcommand{\mpb}{\mathsf{M}}
+\newcommand{\kpb}{\mathsf{K}}
+\newcommand{\cpb}{\mathsf{C}}
+\newcommand{\mns}{\mathrm{min}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pagestart}{\clearpage}
+
+\begin{document}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\noindent\begin{minipage}[t]{0.8\textwidth}\vspace{0pt}\raggedright
+{\color{note}\small\textsc{Project 3 (Authentic Topic 2, PDE IBVP) Report}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.15\textwidth}\vspace{0pt}\raggedleft
+\includegraphics[height=17mm]{xjtlu_crest}
+\end{minipage}
+
+\vspace{6mm}
+\noindent\begin{minipage}{\textwidth}\raggedright
+{\color{accent}\fontsize{19}{24}\selectfont Can a one-dimensional wave explain\\the Tohoku arrivals?\par}
+\vspace{3.5mm}
+{\large\itshape Two DART records, a boundary test and the limits of a timing fit\par}
+\vspace{7mm}
+{\color{hairline}\rule{0.42\textwidth}{0.4pt}}\par
+\vspace{6mm}
+{\large\scshape Team F}\par
+\vspace{2.5mm}
+{\small\color{muted}Repository review copy. Individual details are omitted.}\par
+\end{minipage}
+
+\vspace{9mm}
+\noindent\begin{minipage}{\textwidth}
+{\scshape\color{accent}Abstract}\par\vspace{1.2mm}
+\small\setlength{\parindent}{0pt}
+
+\input{abstract}
+\end{minipage}
+
+\vfill
+\noindent{\color{hairline}\rule{\textwidth}{0.4pt}}\par\vspace{2.5mm}
+\noindent{\small\color{accent}MTH321 Numerical Analysis of Partial Differential Equations, Xi'an Jiaotong-Liverpool
+University\par}\vspace{1mm}
+\noindent{\small\color{note}December 2026\par}
+\end{titlepage}
+\setcounter{page}{2}
+
+{\hypersetup{linkcolor=ink}\tableofcontents}
+\newpage
+
+
+\input{question}
+\clearpage\input{model}
+\clearpage\input{observations}
+\clearpage\input{numerics}
+\clearpage\input{bench}
+\clearpage\input{boundary}
+\clearpage\input{depth}
+\clearpage\input{inverse}
+\clearpage\input{verdict}
+\clearpage\appendix
+\input{audit}
+\clearpage\input{ics}
+\clearpage\input{reproduce}
+\clearpage\input{evidence}
+\end{document}

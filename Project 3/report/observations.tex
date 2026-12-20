@@ -1,0 +1,51 @@
+\section{A sustained rise at two DART stations}\label{sec:observations}
+
+We use bottom pressure as a proxy for surface elevation. NOAA supplies
+the equivalent height, fitted tide and residual $r$ in metres~\cite{noaa}.
+We use the archived residual on 11 March 2011 and retain only exact UTC minutes.
+For each station we subtract the median $b$ of all 45 readings from 05:00
+through 05:44. This gives $b=-0.01603$\,m at 21418 and $b=0.04413$\,m at 21413.
+As a check, subtracting the printed tide from the raw height changes the
+residual by at most $0.00002$\,m over 05:00--08:00 and gives the same detections
+after recentering. The single fill value of 9999 at 21418 at 07:33 is excluded.
+
+\paragraph{What counts as arrival.}
+In the 41 minutes from 06:00 through 06:40, take the first pair of consecutive
+clock minutes with both $y=r-b$ values at least $0.10$\,m. Date the rise to the
+first minute. A gap breaks a pair. Both stations have all 41 readings. We apply
+the same rule to sampled model elevation. The level and window were chosen
+after inspecting 21418, so this is a retrospective test. It dates a sustained
+positive signal, which can follow the leading edge.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/dart_observations.pdf}
+\caption{NOAA observations and the exact constant-depth pulse at one-minute intervals.
+The dotted line marks $0.10$\,m. Red points mark the first observed pair and a
+diamond marks the model detection. The primary window ends at 06:40 (vertical
+line at right). Extending the record at 21413 reveals a second late prediction.
+The panels use different scales.}\label{fig:dartobs}
+\end{figure}
+
+\paragraph{Why a single crossing is fragile.}
+At 21418 the corrected heights at 06:13--06:16 are
+$0.11023$, $0.00861$, $0.23365$ and $0.37668$\,m. The dip at 06:14 rules out
+06:13. The first pair starts at 06:15, or 1,717\,s after origin.
+The exact pulse first qualifies at 06:27, a delay of 12 minutes.
+Across six levels from $0.05$ to $0.30$\,m in $0.05$\,m steps, the
+model remains 12 or 13 minutes late. Retaining only even minutes gives
+06:16 versus 06:28 at $0.10$\,m. Odd minutes skip the dip and give 06:13
+versus 06:27. Thinning doubles the separation of the required samples.
+The result also depends on the sampling phase.
+
+\paragraph{Transfer to 21413.}
+Neither the observation nor the model reaches a qualifying pair by 06:40.
+No timing error can be assigned in that window. For a separate diagnostic
+we extend the end to 08:00, using all 121 minutes and the same detector.
+The catalogue position ($30.528^\circ$\,N, $152.123^\circ$\,E) gives a
+$1{,}244.14$\,km arc. At 07:02 the corrected height is $0.09963$\,m,
+just $0.37$\,mm below the threshold. The next two heights are $0.26631$
+and $0.38801$\,m. The detector therefore selects 07:03. Using the
+station depth of $5{,}874$\,m gives 07:14, eleven minutes late.
+Both records share one earthquake, so the repeated sign of the error
+provides a check across paths within this event.

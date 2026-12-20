@@ -1,0 +1,56 @@
+% Interactive pdfLaTeX text fields with unique names across the six participants.
+\renewcommand{\sfdefault}{ppl}
+\section{Individual contribution statements}\label{app:ics}
+\begin{Form}
+\newcommand{\icsfield}[3]{\par\noindent
+  \TextField[name=#1,width=\linewidth,height=#2,charsize=9pt,
+     borderwidth=0.5,bordercolor={0.72 0.77 0.83},backgroundcolor={0.975 0.982 0.993},
+     color={0.12 0.16 0.2},multiline=true,maxlen=#3]{}\par}
+\newcommand{\icsline}[2]{\TextField[name=#1,width=#2,height=16pt,charsize=9pt,
+ borderwidth=0.5,bordercolor={0.72 0.77 0.83},backgroundcolor={0.975 0.982 0.993}]{}}
+\newcommand{\icsrecord}[3]{%
+\begingroup
+\small\setlength{\parindent}{0pt}
+{\large\scshape\textcolor{accent}{B#1.}\quad #2}\hfill Team F\quad Student ID #3\par
+\vspace{5pt}
+P3 role \icsline{Member#1Role}{.39\linewidth}\hfill
+Previous role \icsline{Member#1Prior}{.32\linewidth}\par
+\vspace{6pt}
+\textit{Write your own 200-word statement across the fields below. Identify your
+decisions and cite real files, commits, experiments, issues or reviews. Mark
+unowned work explicitly.}\par
+\vspace{6pt}
+\lead{Model and analysis}\quad Assumption, mathematical choice and evidence.
+\icsfield{Member#1Model}{43pt}{273}
+\vspace{4pt}
+\lead{Implementation}\quad What did you write, change or inspect? Give a traceable reference.
+\icsfield{Member#1Implementation}{43pt}{273}
+\vspace{4pt}
+\lead{Verification}\quad Which result did you test? Name the comparison and outcome.
+\icsfield{Member#1Verification}{43pt}{273}
+\vspace{4pt}
+\lead{Communication and review}\quad Record your contribution and the resulting change.
+\icsfield{Member#1Review}{43pt}{273}
+\vspace{4pt}
+\lead{Claim I can defend}\quad Give the assumptions, a possible falsifier, evidence and conclusion.
+\icsfield{Member#1Claim}{53pt}{364}
+\vspace{4pt}
+\lead{AI claim audit}\quad Identify a material use, its risk, your independent check, evidence
+and decision. If you used no AI, explain an equivalent check.
+\icsfield{Member#1AI}{56pt}{364}
+\vspace{4pt}
+\lead{Team process}\quad Identify one contribution by each teammate, a role rotation and a
+limitation you raised.
+\icsfield{Member#1Team}{56pt}{364}
+\vspace{5pt}
+\textit{I can explain the submitted work and have accurately represented my contribution and AI use.}\par
+\vspace{5pt}
+Signature \icsline{Member#1Signature}{.40\linewidth}\hfill Date \icsline{Member#1Date}{.31\linewidth}
+\par\endgroup}
+\icsrecord{1}{Member 1}{withheld}
+\clearpage\icsrecord{2}{Member 2}{withheld}
+\clearpage\icsrecord{3}{Member 3}{withheld}
+\clearpage\icsrecord{4}{Member 4}{withheld}
+\clearpage\icsrecord{5}{Member 5}{withheld}
+\clearpage\icsrecord{6}{Member 6}{withheld}
+\end{Form}

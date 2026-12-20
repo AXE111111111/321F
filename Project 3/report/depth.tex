@@ -1,0 +1,92 @@
+\section{What changes when the seabed varies?}\label{sec:depth}
+\subsection{An independent check on the variable operator}
+A constant-depth solution cannot reveal an implementation that omits
+$a_x\eta_x$. On $[0,1]$, take $a=(1+x)^2$ with two zero endpoints.
+Use $y=\log(1+x)$ and write $\eta=e^{-y/2}U(y,t)$. Then
+$(a\eta_x)_x=\eta_{yy}+\eta_y=e^{-y/2}(U_{yy}-U/4)$ in the new variable.
+With $\beta=\pi/\log 2$ an exact solution is
+\[
+ \eta(x,t)=(1+x)^{-1/2}\sin(\beta\log(1+x))
+            \cos\big(\sqrt{\beta^2+1/4}\,t\big).
+\]
+Starting at rest, take $M=2N$, $T=3/8$. For $N=40,80,160,320$,
+the maximum nodal error falls from $4.014\times10^{-4}$ to
+$6.275\times10^{-6}$ for LF and from $4.782\times10^{-4}$ to
+$7.484\times10^{-6}$ for MP. The six successive orders lie between
+$1.9977$ and $2.0001$. This tests the combined error for a smooth profile.
+
+\subsection{Where the extra travel time accumulates}
+We sample the NOAA ETOPO 2022 surface grid~\cite{etopo} along each
+shorter spherical arc, using 20,001 equally spaced positions. Bilinear
+interpolation at the $15$-arcsecond pixel centres gives elevation, which
+we negate for depth. We interpolate depth linearly to cell faces and
+extend it constantly outside $[0,D]$. Neither station is used to adjust
+the gridded depths. At 21418 the grid gives $5{,}723.34$\,m, compared with
+the catalogue's $5{,}500$\,m.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.94\linewidth]{bathy.pdf}
+\caption{Upper panels show ETOPO depth and the constant catalogue value
+(dashed). Lower panels integrate $1/\sqrt{gH(x)}-1/c_0$ from the origin.
+The shaded first 100\,km account for most of the delay. The profiles share
+vertical scales but have different lengths.}\label{fig:depth}
+\end{figure}
+
+The leading characteristic satisfies $\dot x=\sqrt{gH(x)}$. Trapezoidal
+integration gives $t_f=\int_0^D(gH)^{-1/2}\dd x=2{,}719.055$\,s at 21418
+and $5{,}611.543$\,s at 21413. Resampling at 100,001 points changes each
+by less than $0.001$\,s. This measures quadrature sensitivity only.
+At 21418 the first 100\,km add $345.8$\,s and the remainder recovers
+$4.3$\,s. At 21413 both segments add time ($387.9$ and $40.8$\,s).
+
+\clearpage
+\subsection{The launch rate changes with the source depth}
+Along the extended source region $x<0$ the grid gives $H(0)=959.953$\,m,
+hence $c_s=\sqrt{gH(0)}=97.042$\,m/s. There is a subtlety in holding
+\eqref{eq:ic} fixed when the depth changes. In this uniform source region
+a decomposition into right- and left-going initial profiles satisfies
+$f_++f_-=f$ and $-c_s f_+'+c_s f_-'=-b_s f'$. Taking both to vanish
+outside the pulse yields
+\begin{equation}
+ f_\pm=\tfrac12(1\pm b_s/c_s)f .
+ \label{eq:split}
+\end{equation}
+Using $b_s=c_0$ at 21418 gives $1.697f$ and $-0.697f$. The original
+launch therefore sends a larger positive wave towards the station.
+Changing $b_s$ to $c_s$ restores an initially right-going wave.
+Scattering in the varying depth is still possible.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.965\linewidth]{rates.pdf}
+\caption{LF elevation on the ETOPO paths, $h=0.5$\,km. The station-speed
+and source-speed labels refer to $b_s$ in \eqref{eq:ic}. The dotted line marks
+the $0.10$\,m threshold. The runs end at 3,300 and 8,100\,s with
+$M=3{,}603$ and $8{,}973$, respectively. The left window ends before
+the entire pulse passes.}\label{fig:rates}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{First detected UTC minute. The original station-rate comparison
+and the corrected direction test use the same radiating right end at
+1,500\,km. Both LF and MP return every reported ETOPO minute on all
+tested grids. The second row uses the extended observation window.}
+\label{tab:depth}
+\begin{tabular*}{.965\linewidth}{@{}l@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+DART & Measured & Flat, exact & ETOPO front & $b_s=c_0$ & $b_s=c_s$\\
+\midrule
+21418 &06:15&06:27&06:31:42&06:34&06:35\\
+21413 &07:03&07:14&07:19:55&07:22&07:23\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We halve $h$ from 2\,km to 0.25\,km at 21418 and to 0.5\,km at 21413.
+The step rule in Algorithm~\ref{alg:station} uses the maximum profile speed.
+For the local launch the last two grids differ by at most $0.26$\,mm
+and $1.45$\,mm, respectively, over the sampled minutes. These changes
+are smaller than the finest-grid threshold margins of $25.4$ and $27.4$\,mm.
+Grid agreement supports the robustness of the reported minute. It supplies
+no rigorous continuum error bound. The earlier 06:34 result is reproducible
+under the earlier initial rate, while the directional launch gives 06:35.

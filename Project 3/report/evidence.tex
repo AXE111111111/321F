@@ -1,0 +1,62 @@
+\makeatletter\let\readrows\@@input\makeatother
+\section{Numerical evidence tables}\label{app:tables}
+\begin{table}[H]
+\caption{Separated errors $e$ and orders $p$ for unit speed, $T=3/8$,
+$h=1/N$ and $k=T/M$. The spatial block uses continuum values, the time
+block exact grid evolution. Errors are maximum absolute differences
+on interior nodes (LF, MP) or cell averages (FV). Orders use unrounded
+values. The first pair already separates the damping error from the two
+centred wave errors.}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrcrcrc@{}}
+\toprule
+ & & &\multicolumn{2}{c}{Leapfrog} &\multicolumn{2}{c}{Midpoint} &\multicolumn{2}{c}{Upwind FV}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Axis & $N$ & $M$ & $e$ & $p$ & $e$ & $p$ & $e$ & $p$\\
+\midrule
+\readrows orders.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\caption{ETOPO launch with $b_s=c_s$ and absorbing right endpoint.
+For each method $\Delta_h$ is the largest absolute difference in mm at
+the detector minutes between this grid and the next finer grid. The
+margin is the smallest distance in mm to $0.10$\,m on this grid.
+Final times are 3,300\,s (21418) and 8,100\,s (21413), $k=T/M$.
+Successive differences decrease at both stations.}
+\centering\small
+\begin{tabular*}{.98\linewidth}{@{}lr@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{LF} &\multicolumn{2}{c}{MP}&\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Station & $h$ (km) & $M$ & $\Delta_h$ & Margin & $\Delta_h$ & Margin & UTC\\
+\midrule
+21418 & 2 &901 &1.399 &25.46 &1.667 &25.82 &06:35\\
+&1&1,802&0.600&25.50&0.729&25.65&06:35\\
+&0.5&3,603&0.181&25.45&0.251&25.43&06:35\\
+&0.25&7,205&--&25.41&--&25.41&06:35\\
+\addlinespace
+21413&2&2,244&3.297&26.95&3.745&26.97&07:23\\
+&1&4,487&1.216&27.58&1.446&27.56&07:23\\
+&0.5&8,973&--&27.47&--&27.44&07:23\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Where to check the numbers.}
+\code{bench_convergence.csv} supplies the first table.
+\code{variable.csv} records the second table and the original-rate runs.
+\code{sampled_variable.csv} gives the individual heights used in the
+threshold checks. Full output times, errors and cost counters are retained
+for the other experiments. The largest value over a continuous-time model
+is distinct from a maximum over the stored time steps or UTC samples.
+
+\paragraph{What the checks leave open.}
+The detector margins above are numerical, conditional on the selected
+initial pulse and archived depths. The near-threshold observation at
+07:02 at 21413 has a much smaller margin. Neither a mesh refinement
+nor an energy identity can decide whether that pressure reading is an
+accurate measure of surface elevation.

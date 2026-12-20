@@ -1,0 +1,58 @@
+\section{Conclusions}\label{sec:end}
+
+At DART 21418, the exact constant-depth model gives 06:27 against
+a sustained rise at 06:15. At DART 21413, extending the search to 08:00
+gives 07:14 against 07:03. The error exceeds the three-minute tolerance
+on both paths. These negative results answer the original question even
+without a numerical solver.
+
+Three checks locate the discrepancy more precisely. First, the centred
+schemes preserve the analytic detector decisions. In contrast, upwind
+finite volumes can reproduce a clock minute despite a large waveform error.
+Second, the boundary condition matters once the artificial cut is close
+enough to return a wave. Radiation reduces the 21418 return discrepancy
+to less than $0.10$\,mm at 1\,km spacing and leaves the first detection
+unchanged. Third, the slower source region in ETOPO increases the
+predicted delay. Correcting the initial direction gives a twenty-minute
+miss at each station. The speed bound in Section~\ref{sec:inverse}
+rules out a depth-only repair on the specified 21418 path.
+
+\subsection{Limits and the next measurement}
+The computations resolve a prescribed pulse travelling along two arcs.
+Pressure-derived height is an imperfect proxy for free-surface elevation.
+The two records share an earthquake and the threshold was selected
+retrospectively. The bathymetric grid postdates the event and supplies
+no rupture dynamics. The path model cannot account for lateral refraction,
+two-dimensional spreading or the interaction of waves from different
+parts of a finite source. Our operation counts also omit machine-dependent
+linear algebra costs. These constraints limit the study to retrospective
+model assessment and exclude warning or evacuation decisions.
+
+\lead{Next decisive question.} If a finite rupture is prescribed from
+independent seismic evidence, can the same depth rule and detector predict
+a third, previously unexamined station within three minutes?
+Choose the station, arc and a window long enough for travel before reading
+its record. Retain the two present paths as controls and allow no fitted
+shortening on the third. That test would distinguish a transferable source
+description from a convenient adjustment to these two clocks.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{noaa} NOAA National Centers for Environmental Information.
+\emph{2011 Tohoku Japan DART Data}. Event of 11 March 2011, DART 21418
+and 21413. Accessed 14 December 2026.
+\url{https://www.ngdc.noaa.gov/hazard/dart/2011honshu_dart.html}.
+\bibitem{etopo} NOAA National Centers for Environmental Information.
+\emph{ETOPO 2022 15 Arc-Second Global Relief Model}. Ice surface, v1, 2022.
+Accessed 14 December 2026. \url{https://doi.org/10.25921/fd45-gt74}.
+\bibitem{pack} MTH321 Course Team. \emph{Project 3 Brief} and
+\emph{Project 3 Authentic-Situation Problem Pack}, Topic 2.
+Xi'an Jiaotong-Liverpool University, 2026--27.
+\bibitem{leveque} R. J. LeVeque. \emph{Finite Volume Methods for Hyperbolic Problems}.
+Cambridge University Press, 2002. \url{https://doi.org/10.1017/CBO9780511791253}.
+\bibitem{hayes} G. P. Hayes. Rapid source characterization of the 2011
+$M_w$ 9.0 off the Pacific coast of Tohoku Earthquake.
+\emph{Earth, Planets and Space}, 2011. \url{https://doi.org/10.5047/eps.2011.05.012}.
+\end{thebibliography}
+\endgroup
