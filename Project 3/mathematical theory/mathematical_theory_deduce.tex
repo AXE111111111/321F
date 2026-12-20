@@ -1,0 +1,659 @@
+% MTH321 Project 3 — mathematical theory contribution.
+% The document is self-contained. Compile with Tectonic or pdfLaTeX (twice).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\urlstyle{same}
+\numberwithin{equation}{section}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0.15em}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\hypersetup{
+  pdftitle={Mathematical Theory of One-Dimensional Tsunami Propagation},
+  pdfsubject={MTH321 Project 3: The 2011 Tohoku Tsunami},
+  pdfkeywords={shallow water equations, wave equation, leapfrog, implicit midpoint, bathymetry}
+}
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Mathematical Theory of One-Dimensional\\[2pt] Tsunami Propagation\par}
+  \vspace{0.7em}
+  {\large The 2011 Tohoku Tsunami at DART 21418\par}
+  \vspace{0.35em}
+  {\normalsize MTH321 -- Numerical Analysis of Differential Equations\\
+  Project 3, Topic 2\par}
+\end{center}
+\vspace{0.35em}
+\noindent
+This contribution develops the mathematical foundations of a reduced tsunami-arrival model for the 11 March 2011 Tohoku event. It establishes the governing initial--boundary value problem, the analytical reference solution, the finite-difference discretisation and two time integrators (explicit leapfrog and implicit midpoint). It then analyses temporal and spatial accuracy, stability, discrete energy and dispersion, and extends the formulation to a spatially varying bathymetry. The project uses an independently specified depth and a fixed detection criterion, so that the theory supports a reproducible comparison with the recorded water-column signal. The development follows the team's model specification and introductory course materials \cite{teamReadme,topicSlides,projectBrief,authenticPack}. The finite-difference and shallow-water contexts are discussed more generally in Refs.~\cite{levequeFDM,levequeTsunami}. Verification of the governing equations and discretisations provides the mathematical basis for the subsequent numerical and observational comparisons.
+
+\section{Physical model and initial--boundary value problem}\label{sec:physical}
+
+\subsection{Geometry and physical assumptions}
+
+The project concerns the propagation of the 2011 Tohoku tsunami from the earthquake epicentre to the deep-ocean DART station 21418. The purpose of the reduced model is to determine whether the station depth, prescribed independently of the observed arrival, provides an adequate basis for approximating the propagation speed. Let \(x\) be distance measured along the idealised one-dimensional route, increasing towards the station, and let \(t\) be the elapsed time in seconds since the earthquake origin \(t_s=\text{05:46:23 UTC}\). The earthquake epicentre is placed at \(x=0\) and the receiving station at \(x=D\). The NOAA event and station metadata provide the coordinates \((38.322^\circ,142.369^\circ)\) and \((38.718^\circ,148.698^\circ)\), respectively, and a station depth of \(5500\,\mathrm{m}\) \cite{noaaDart}.
+
+Approximating the Earth by a sphere of radius \(R=6\,371\,000\,\mathrm{m}\), define the latitudes and longitudes of the endpoints in radians as \((\phi_i,\lambda_i)\), \(i=1,2\). The length of the shorter great-circle arc is
+\begin{equation}\label{eq:phys-distance}
+ D=2R\arcsin\!\sqrt{\sin^2\!\left(\frac{\phi_2-\phi_1}{2}\right)
+      +\cos\phi_1\cos\phi_2\sin^2\!\left(\frac{\lambda_2-\lambda_1}{2}\right)}
+ \simeq 552\,256\,\mathrm{m}.
+\end{equation}
+This is a geometric idealisation of the propagation path. For the baseline model we assign the constant still-water depth \(H_0=5500\,\mathrm{m}\) throughout the domain.
+
+Let \(\eta(x,t)\) be free-surface elevation relative to the undisturbed surface (in metres), and let \(u(x,t)\) be depth-averaged horizontal water velocity (in \(\mathrm{m\,s^{-1}}\)). The instantaneous water depth is \(H_0+\eta\). The model assumes that the surface displacement is small relative to \(H_0\), and that the characteristic horizontal scale \(L\) is large relative to the depth. Thus the dimensionless ratios \(A/H_0\) and \(H_0/L\) are small, where \(A\) denotes a characteristic surface amplitude. Taking \(A=1\,\mathrm{m}\) and \(L=120\,\mathrm{km}\), these ratios are approximately \(1.82\times10^{-4}\) and \(4.58\times10^{-2}\). Under the long-wave approximation the pressure is hydrostatic and the horizontal motion can be represented by its vertical average. The model uses a fixed seabed following the initial disturbance, a flat bottom in the baseline case, and negligible friction, transverse motion and coastal interactions. The DART pressure-derived water-column residual serves as the observational proxy for \(\eta(D,t)\) under the hydrostatic approximation \cite{authenticPack,teamReadme,topicSlides}.
+
+\subsection{Derivation of the linear shallow-water system}
+
+Consider a vertical water column of unit transverse width over an arbitrary interval \([x_1,x_2]\). Conservation of volume equates the rate of change of its volume to the net influx of the depth-integrated horizontal discharge,
+\begin{equation}\label{eq:phys-mass-integral}
+ \frac{\mathrm{d}}{\mathrm{d}t}\int_{x_1}^{x_2}(H_0+\eta)\,\mathrm{d}x
+ =[(H_0+\eta)u](x_1,t)-[(H_0+\eta)u](x_2,t).
+\end{equation}
+Because \(H_0\) is independent of time and the interval is arbitrary, the corresponding local mass balance is
+\begin{equation}\label{eq:phys-mass-nonlinear}
+ \eta_t+\partial_x[(H_0+\eta)u]=0.
+\end{equation}
+For water of constant density \(\rho\), with vertical coordinate \(z\) increasing upwards from mean sea level, the hydrostatic pressure is \(P=P_{\mathrm{atm}}+\rho g(\eta-z)\). With uniform atmospheric pressure its horizontal gradient is \(P_x=\rho g\eta_x\). The pressure-gradient acceleration is therefore \(-g\eta_x\), and the inviscid, one-dimensional depth-averaged momentum equation is
+\begin{equation}\label{eq:phys-momentum-nonlinear}
+ u_t+u u_x=-g\eta_x,
+ \qquad g=9.81\,\mathrm{m\,s^{-2}}.
+\end{equation}
+Linearisation about the equilibrium \(\eta=0,\ u=0\) retains terms of first order in the perturbations. The products \(\eta u\) in the discharge and \(u u_x\) in the momentum equation are quadratic perturbation terms. Their omission, together with the spatial constancy of \(H_0\), gives
+\begin{equation}\label{eq:phys-linear-system}
+ \boxed{\eta_t+H_0u_x=0,\qquad u_t+g\eta_x=0.}
+\end{equation}
+Every term in the first equation has units of \(\mathrm{m\,s^{-1}}\), and every term in the second has units of \(\mathrm{m\,s^{-2}}\). Differentiating the mass equation with respect to time and the momentum equation with respect to space yields
+\[
+ \eta_{tt}=-H_0u_{xt}
+           =gH_0\eta_{xx}.
+\]
+Consequently, the surface elevation satisfies the scalar wave equation
+\begin{equation}\label{eq:phys-wave}
+ \boxed{\eta_{tt}=c_0^2\eta_{xx},\qquad
+        c_0=\sqrt{gH_0}\simeq232.28\,\mathrm{m\,s^{-1}}.}
+\end{equation}
+The characteristic variables \(u+(c_0/H_0)\eta\) and \(u-(c_0/H_0)\eta\), obtained by adding or subtracting \(c_0/H_0\) times the mass equation to the momentum equation, propagate at speeds \(+c_0\) and \(-c_0\), respectively.
+
+Substitution of a plane wave \(\eta=\widehat{\eta}\exp[\mathrm{i}(kx-\omega t)]\), with wavenumber \(k\) and angular frequency \(\omega\), gives
+\begin{equation}\label{eq:phys-dispersion}
+ \omega^2=c_0^2k^2.
+\end{equation}
+For the right-going branch \(\omega=c_0 k\) with \(k>0\), both the phase speed \(\omega/k\) and group speed \(\mathrm{d}\omega/\mathrm{d}k\) equal \(c_0\). The continuum constant-depth shallow-water model is therefore non-dispersive. This property provides a reference when analysing frequency-dependent phase errors introduced by discretisation.
+
+\subsection{Initial data, boundary conditions and compatibility}
+
+The computation is posed on \([a,b]=[-1\,500\,000,1\,500\,000]\,\mathrm{m}\), with final time \(T=3300\,\mathrm{s}\). To represent an idealised initial water-surface displacement, use the compactly supported profile
+\begin{equation}\label{eq:phys-pulse}
+ f(x)=
+ \begin{cases}
+ A\sin^2(\pi x/W),&-W\le x\le0,\\
+ 0,&\text{otherwise},
+ \end{cases}
+ \qquad A=1\,\mathrm{m},\quad W=120\,000\,\mathrm{m}.
+\end{equation}
+Its leading edge is initially at the epicentre. Introducing \(v=\eta_t\), the scalar initial--boundary value problem (IBVP) is
+\begin{equation}\label{eq:phys-ibvp}
+ \left\{
+ \begin{aligned}
+ \eta_{tt}&=c_0^2\eta_{xx},&&a<x<b,\quad 0<t\le T,\\
+ \eta(x,0)&=f(x),&&a\le x\le b,\\
+ v(x,0)&=-c_0 f'(x),&&a\le x\le b,\\
+ \eta(a,t)&=\eta(b,t)=0,&&0\le t\le T.
+ \end{aligned}\right.
+\end{equation}
+The initial rate has the units of elevation divided by time. An associated physical horizontal velocity field is \(u(x,0)=c_0 f(x)/H_0\), so that \(-H_0u_x(x,0)=-c_0 f'(x)\) agrees with the mass balance in \eqref{eq:phys-linear-system}. The initial elevation and velocity specify an idealised right-propagating disturbance, with support and amplitude fixed in the team model \cite{teamReadme,topicSlides}.
+
+Since \([-W,0]\) is strictly inside \((a,b)\), the function \(f\) and its derivatives vanish in neighbourhoods of both boundaries. In particular, \(f(a)=f(b)=0\) and \(-c_0 f'(a)=-c_0 f'(b)=0\). These conditions are compatible with the boundary data and their time derivatives. The function \(f\) is continuously differentiable across \(x=-W,0\), because on the interior of its support \(f'(x)=(A\pi/W)\sin(2\pi x/W)\). Its second derivative has finite jumps at the two joins. The resulting wave solution has sufficient regularity for the energy identity and satisfies the equation in the weak sense across the propagating joins. Smooth verification data will be needed to establish the formal second-order convergence of the numerical schemes, in accordance with the project brief \cite{projectBrief}.
+
+\section{Analytical solution and arrival-time functional}\label{sec:arrival}
+
+\subsection{Exact travelling wave and continuous energy}
+
+To obtain the analytical solution, introduce the characteristic coordinates \(\xi=x-c_0t\) and \(\zeta=x+c_0t\). The operator \(\partial_{tt}-c_0^2\partial_{xx}\) becomes \(-4c_0^2\partial_{\xi\zeta}\), so the general solution on the real line has the form \(\eta=F(\xi)+G(\zeta)\). If the initial elevation is \(f\) and the initial elevation rate is \(w\), the initial conditions imply \(F+G=f\) and \(-c_0F'+c_0G'=w\). Solving these relations and integrating gives d'Alembert's formula
+\begin{equation}\label{eq:arrival-dalembert}
+ \eta(x,t)=\tfrac12[f(x-c_0t)+f(x+c_0t)]
+       +\frac{1}{2c_0}\int_{x-c_0t}^{x+c_0t}w(\xi)\,\mathrm{d}\xi .
+\end{equation}
+Inserting \(w=-c_0f'\), the integral term is \(-\tfrac12[f(x+c_0t)-f(x-c_0t)]\). The left-going branch cancels, giving the travelling pulse
+\begin{equation}\label{eq:arrival-exact}
+ \boxed{\eta(x,t)=f(x-c_0t).}
+\end{equation}
+Its support at time \(t\) is \([c_0t-W,c_0t]\). At \(T=3300\,\mathrm{s}\), the leading edge is at \(c_0T\simeq766.5\,\mathrm{km}\), well inside the right endpoint. Throughout the computation the entire support lies strictly between \(a\) and \(b\). Thus \eqref{eq:arrival-exact} satisfies the homogeneous Dirichlet boundaries, both initial conditions, and the bounded-domain wave equation throughout the specified time interval. It supplies an exact reference for evaluating the numerical solution and the station trace.
+
+An energy for the scalar equation, obtained by multiplying \eqref{eq:phys-wave} by \(v=\eta_t\) and integrating over the domain, is
+\begin{equation}\label{eq:arrival-energy}
+ E(t)=\frac{1}{2}\int_a^b\left(v^2+c_0^2\eta_x^2\right)\,\mathrm{d}x.
+\end{equation}
+Integration by parts gives the energy balance
+\begin{align}
+ \frac{\mathrm{d}E}{\mathrm{d}t}
+ &=\int_a^b\left(v\,c_0^2\eta_{xx}
+                 +c_0^2\eta_x v_x\right)\,\mathrm{d}x \notag\\
+ &=c_0^2\,[v\eta_x]_a^b=0. \label{eq:arrival-energy-balance}
+\end{align}
+The boundary contribution vanishes because \(v(a,t)=v(b,t)=0\) follows from the fixed elevation at both endpoints. Hence \(E(t)=E(0)\) for the unforced problem. This is the natural scalar wave energy, with units of \(\mathrm{m^3\,s^{-2}}\) under the adopted one-dimensional geometry. Applying the same identity to the difference of two solutions with equal initial and boundary data gives zero energy at all times. Both derivatives of the difference then vanish, and its zero endpoint values force the difference itself to vanish. This establishes uniqueness in the finite-energy solution class. The corresponding discrete energy conservation and phase fidelity are therefore relevant criteria for comparing the two time integrators.
+
+The first-order fluid system also possesses the energy balance obtained by multiplying the mass equation by \(g\eta\) and the momentum equation by \(H_0u\), then adding,
+\begin{equation}\label{eq:arrival-fluid-energy}
+ \partial_t\!\left(\tfrac12 g\eta^2+\tfrac12 H_0u^2\right)
+ +\partial_x(gH_0\eta u)=0.
+\end{equation}
+Multiplication by the constant density \(\rho\) gives the usual linear potential and kinetic energy per horizontal area. The fixed zero elevations make the integrated flux vanish at the endpoints. The scalar energy in \eqref{eq:arrival-energy} is the invariant adopted for verifying the elevation-based numerical schemes.
+
+\subsection{Front arrival, threshold crossing and the observation clock}
+
+The leading edge of the analytic pulse reaches \(x=D\) after the travel time
+\begin{equation}\label{eq:arrival-front}
+ T_{\mathrm{front}}=\frac{D}{c_0}\simeq2377.52\,\mathrm{s}.
+\end{equation}
+For a positive detection threshold \(\gamma\), with \(0<\gamma<A\), the station elevation on the rising part of the pulse is \(A\sin^2(\pi d/W)\), where \(d=c_0t-D\) is the distance from the advancing front back to the station. Solving \(A\sin^2(\pi d/W)=\gamma\) on \(0\le d\le W/2\) gives
+\begin{equation}\label{eq:arrival-threshold}
+ d_\gamma=\frac{W}{\pi}\arcsin\sqrt{\gamma/A},
+ \qquad
+ T_\gamma=\frac{D+d_\gamma}{c_0}.
+\end{equation}
+The signal remains at or above \(\gamma\) until \(t=(D+W-d_\gamma)/c_0\). The wavefront and the first positive threshold crossing thus define distinct travel times. For the team threshold \(\gamma=0.10\,\mathrm{m}\), \eqref{eq:arrival-threshold} gives \(T_\gamma\simeq2430.43\,\mathrm{s}\), or approximately 06:26:53 UTC measured from the prescribed origin.
+
+Let \(r_i\) be the NOAA tidal residual in metres of water column at observation time \(\tau_i\) expressed in UTC. Using the median residual \(r_{\mathrm{base}}=-0.01603\,\mathrm{m}\) in the pre-event window \(05{:}00\le\tau<05{:}45\) UTC, define \(y_i=r_i-r_{\mathrm{base}}\). The project uses the inclusive analysis window 06:00--06:40 UTC, where the records are spaced by \(60\,\mathrm{s}\), and requires two consecutive observations at or above the positive threshold \cite{teamReadme,topicSlides}. For any sequence \(Y=(Y_i)\) on this observation clock, let
+\begin{equation}\label{eq:arrival-detector}
+ \mathcal{A}(Y)=\min\{\tau_i:\ Y_i\ge\gamma,\ Y_{i+1}\ge\gamma,\
+                \tau_{i+1}-\tau_i=60\,\mathrm{s}\},
+\end{equation}
+where both samples are in the analysis window. If the set is empty, the arrival is undetected. This definition applies identically to the baseline-adjusted observation \(y_i\) and the sampled solution \(Y_i=\eta(D,\tau_i-t_s)\). The timestamp of the first qualifying sample is assigned as arrival and the next sample provides confirmation. For the exact pulse, the threshold crossing occurs shortly before 06:27 UTC and the above-threshold signal lasts several minutes, so the qualifying pair begins at 06:27 UTC.
+
+Denote the two detected travel times by \(T_{\mathrm{obs}}=\mathcal{A}(y)-t_s\) and \(T_{\mathrm{model}}=\mathcal{A}(Y)-t_s\). The quantity of interest for the study is the signed timing residual
+\begin{equation}\label{eq:arrival-residual}
+ e_{\mathrm{arr}}=T_{\mathrm{model}}-T_{\mathrm{obs}},
+ \qquad |e_{\mathrm{arr}}|\le180\,\mathrm{s}
+ \quad\text{(study tolerance)}.
+\end{equation}
+A positive residual denotes a late model arrival. The tolerance corresponds to three observation intervals. The supplied observation rule gives \(\mathcal{A}(y)=\text{06:15 UTC}\) and \(T_{\mathrm{obs}}=1717\,\mathrm{s}\) \cite{noaaDart,teamReadme}. Sampling the analytical pulse gives \(T_{\mathrm{model}}=2437\,\mathrm{s}\), hence its exact-model timing residual is \(720\,\mathrm{s}\) (12 minutes). This analytical reference is independent of either numerical integrator. The detector characterises the first sustained positive excursion within the chosen retrospective window. Its interpretation depends on the sampling cadence, baseline, time window and threshold.
+
+Threshold detection is sensitive to errors near \(\gamma\). For an exact sampled trace \(Y_i\), define the threshold margin \(m_\gamma=\min_i |Y_i-\gamma|\). If a numerical sampled trace \(\widetilde{Y}_i\) satisfies
+\begin{equation}\label{eq:arrival-margin}
+ \max_i|\widetilde{Y}_i-Y_i|<m_\gamma,
+\end{equation}
+every threshold indicator is preserved, and the two-sample arrival in \eqref{eq:arrival-detector} is identical for the traces. The exact baseline pulse has \(m_\gamma\simeq0.02521\,\mathrm{m}\) on the prescribed sampling window. This sufficient condition connects numerical error in the station trace directly to the timing functional.
+
+\subsection{Sensitivity and identifiability of the depth approximation}
+
+The UTC front arrival predicted at constant depth is \(t_{\mathrm{front}}=t_s+D/\sqrt{gH_0}\). Its first-order sensitivity to source time, path length and depth, keeping \(g\) fixed, is
+\begin{equation}\label{eq:arrival-sensitivity}
+ \delta t_{\mathrm{front}}
+ \simeq\delta t_s+\frac{\delta D}{c_0}
+             -\frac{D}{2c_0H_0}\,\delta H_0 .
+\end{equation}
+Increasing the propagation distance delays the front, whereas increasing the depth raises the wave speed and advances it. The analogous sensitivity of \(T_\gamma\), for fixed \(A,W,\gamma\), follows by replacing \(D\) by \(D+d_\gamma\). For variable threshold, the additional continuous delay is governed by
+\[
+ \frac{\partial T_\gamma}{\partial\gamma}
+   =\frac{W}{2\pi c_0\sqrt{\gamma(A-\gamma)}}.
+\]
+The sampled detector may change discontinuously as any of these parameters varies.
+
+If a detected travel time were treated as a measured front travel time, the implied constant depth would be
+\begin{equation}\label{eq:arrival-depth-inverse}
+ H_{\mathrm{app}}=\frac{D^2}{gT_{\mathrm{obs}}^2},
+ \qquad
+ \frac{\delta H_{\mathrm{app}}}{H_{\mathrm{app}}}
+ \simeq 2\frac{\delta D}{D}-2\frac{\delta T_{\mathrm{obs}}}{T_{\mathrm{obs}}}.
+\end{equation}
+The stated observation time gives \(H_{\mathrm{app}}\simeq 10{,}546\,\mathrm{m}\) under the front-arrival interpretation. For an idealised continuous threshold crossing the corresponding numerator is \((D+d_\gamma)^2\), giving approximately \(11{,}020\,\mathrm{m}\). This apparent depth is conditional on the assumed effective source position, origin time, pulse and detection rule. With a single arrival measurement those quantities enter the same scalar equation, so the individual parameters are generally unidentifiable. Comparison using a separately measured depth and a specified source is accordingly central to assessing the physical model \cite{authenticPack,teamReadme}.
+
+For a sensitivity illustration, the supplied analysis of alternative thresholds and sample offsets brackets the detected UTC time by 06:13--06:17 \cite[sec.~7.2]{teamReadme}. Allow a further $\pm120\,\mathrm{s}$ perturbation in the effective source time and a distance range $[0.9D,1.1D]$, representing changes in the effective source position. The resulting elapsed times range from $1477$ to $1957\,\mathrm{s}$. Monotonicity of \eqref{eq:arrival-depth-inverse} in the distance and elapsed time gives
+\begin{equation*}
+ \frac{(0.9D)^2}{g(1957\,\mathrm{s})^2}\leq H_{\mathrm{app}}
+ \leq\frac{(1.1D)^2}{g(1477\,\mathrm{s})^2},
+\end{equation*}
+which corresponds to approximately $6.58$--$17.24\,\mathrm{km}$. This is a conditional scenario range from the stated perturbations. The change in sampling interval also changes the duration represented by two consecutive qualifying samples, so the arrival functional must be declared together with its sampling clock.
+
+\section{Spatial discretisation and time integration}
+\label{sec:numerics}
+
+The constant-depth IBVP is discretised using the method of lines. A common spatial operator is used with explicit leapfrog (LF) and implicit midpoint (MP), allowing differences in temporal accuracy, stability and wave propagation to be attributed to the time integrator. The schemes and their initialisation follow the project formulation \cite{teamReadme,topicSlides}.
+
+\subsection{Centred spatial operator and boundary closure}
+Let $h=(b-a)/N$, $x_j=a+jh$ for $j=0,\ldots,N$, and let $\Delta t=T/M$, $t_n=n\Delta t$ for $n=0,\ldots,M$. Denote the interior elevation and elevation-rate vectors by $q^n\approx (\eta(x_j,t_n))_{j=1}^{N-1}$ and $v^n\approx (v(x_j,t_n))_{j=1}^{N-1}$. The homogeneous Dirichlet data imply $q_0^n=q_N^n=v_0^n=v_N^n=0$. Taylor expansions of a smooth elevation about $x_j$ give
+\begin{equation}
+\begin{aligned}
+  \eta(x_j\pm h,t)={}&\eta(x_j,t)\pm h\eta_x+\frac{h^2}{2}\eta_{xx}
+  \pm\frac{h^3}{6}\eta_{xxx}\\
+  &+\frac{h^4}{24}\eta_{xxxx}\pm\frac{h^5}{120}\eta_{xxxxx}+O(h^6),
+\end{aligned}
+\end{equation}
+where all derivatives are evaluated at $(x_j,t)$. Adding the expansions cancels the odd derivative terms, yielding
+\begin{equation}
+\label{eq:num-centered}
+  (D_{xx}q)_j=\frac{q_{j-1}-2q_j+q_{j+1}}{h^2}
+  =\eta_{xx}(x_j,t)+\frac{h^2}{12}\eta_{xxxx}(x_j,t)+O(h^4).
+\end{equation}
+The expansion on the right is obtained by inserting the exact nodal values. Define the symmetric spatial matrix on the $N-1$ interior nodes by
+\begin{equation}
+\label{eq:num-B}
+  B=c_0^2D_{xx}=\frac{c_0^2}{h^2}\operatorname{tridiag}(1,-2,1).
+\end{equation}
+The first and last rows are closed by insertion of the prescribed zero elevation at the adjacent endpoint. For example, when $N\geq 3$, $(Bq)_1=c_0^2(-2q_1+q_2)/h^2$. The boundary load therefore vanishes, and the semidiscrete ordinary differential system is
+\begin{equation}
+\label{eq:num-mol}
+  \dot q=v,\qquad \dot v=Bq,\qquad
+  q_j(0)=f(x_j),\quad v_j(0)=-c_0f'(x_j).
+\end{equation}
+Here $q$ and $v$ without a time index are time-dependent vectors. The centred stencil has a second-order spatial consistency error for smooth exact solutions.
+
+\subsection{Explicit leapfrog}
+The centred approximation to the second time derivative is
+\begin{equation}
+\label{eq:num-lf-time}
+  \frac{q^{n+1}-2q^n+q^{n-1}}{(\Delta t)^2}
+  \approx \eta_{tt}(\cdot,t_n).
+\end{equation}
+Substitution into $\ddot q=Bq$ and rearrangement give
+\begin{equation}
+\label{eq:num-lf}
+  \boxed{q^{n+1}=2q^n-q^{n-1}+(\Delta t)^2Bq^n},\qquad 1\leq n<M.
+\end{equation}
+The recurrence requires two elevation levels, so a Taylor expansion about the initial time incorporates the independently prescribed elevation rate in a second-order start-up:
+\begin{equation}
+\label{eq:num-start}
+  q^1=q^0+\Delta t\,v^0+\frac{(\Delta t)^2}{2}Bq^0.
+\end{equation}
+For exact sampled data this start-up has elevation error $O((\Delta t)^3+(\Delta t)^2h^2)$. The second-order centred time approximation in \eqref{eq:num-lf-time} differs from $\eta_{tt}$ by $(\Delta t)^2\eta_{tttt}/12+O((\Delta t)^4)$. Consequently, the residual of the normalised difference equation \eqref{eq:num-lf} is
+\begin{equation}
+\label{eq:num-lf-residual}
+  \tau_j^n=\frac{(\Delta t)^2}{12}\eta_{tttt}-\frac{c_0^2h^2}{12}\eta_{xxxx}
+  +O((\Delta t)^4+h^4),
+\end{equation}
+with derivatives taken at $(x_j,t_n)$. Leapfrog has $O(N)$ arithmetic work per time step and $O(N)$ storage because only the two adjacent time levels and the three-point stencil are needed.
+
+\subsection{Implicit midpoint}
+Apply midpoint quadrature to each equation of \eqref{eq:num-mol}. The linear right-hand sides evaluated at the average of the two states give
+\begin{equation}
+\label{eq:num-mp}
+\begin{aligned}
+  \frac{q^{n+1}-q^n}{\Delta t}&=\frac{v^{n+1}+v^n}{2},\\
+  \frac{v^{n+1}-v^n}{\Delta t}&=B\frac{q^{n+1}+q^n}{2}.
+\end{aligned}
+\end{equation}
+Let $w=(v^{n+1}+v^n)/2$, so $q^{n+1}=q^n+\Delta t\,w$ and $v^{n+1}=2w-v^n$. Substituting these expressions into the second equation gives the implementable step
+\begin{equation}
+\label{eq:num-mp-solve}
+\boxed{\left(I-\frac{(\Delta t)^2}{4}B\right)w
+  =v^n+\frac{\Delta t}{2}Bq^n},\qquad
+\begin{aligned}
+ q^{n+1}&=q^n+\Delta t\,w,\\
+ v^{n+1}&=2w-v^n.
+\end{aligned}
+\end{equation}
+Both initial vectors are available from \eqref{eq:num-mol}. Since the system is linear and autonomous, evaluating its right-hand sides at the midpoint is equivalent to applying the trapezoidal rule to the coupled system. The midpoint quadrature defect over a step is $O((\Delta t)^3)$, yielding second-order consistency in time. The spatial error from \eqref{eq:num-centered} remains $O(h^2)$.
+
+For interior vectors define the weighted inner product $\langle y,z\rangle_h=h\sum_{j=1}^{N-1}y_jz_j$ and norm $\|z\|_h=\sqrt{\langle z,z\rangle_h}$. Extend each vector with zero endpoint values and define $(D_+z)_j=(z_{j+1}-z_j)/h$ for $j=0,\ldots,N-1$. For edge vectors the same inner product and norm notation use the edge index range. A discrete summation by parts yields
+\begin{equation}
+\label{eq:num-sbp}
+  \langle y,Bz\rangle_h=-c_0^2\langle D_+y,D_+z\rangle_h.
+\end{equation}
+In particular, $\langle z,-Bz\rangle_h=c_0^2\|D_+z\|_h^2>0$ for any nonzero $z$ with zero endpoints. Thus $I-(\Delta t)^2B/4$ is symmetric positive definite for every $\Delta t>0$. Its tridiagonal structure permits $O(N)$ factorisation, $O(N)$ work per subsequent solve and $O(N)$ storage under a banded direct solver. With fixed $h$ and $\Delta t$, the factors can be reused for all steps. The project implementation derives the update, boundary closure and diagnostics explicitly and uses SciPy's sparse \texttt{splu} factorisation with default options and double-precision arithmetic \cite{teamReadme}. The implicit solve increases the operations per step relative to leapfrog, so efficiency is to be assessed at a common error target as required by the project brief \cite{projectBrief}.
+
+\section{Stability and discrete energy}
+\label{sec:num-stability}
+
+\subsection{Spectrum of the Dirichlet difference matrix}
+The actual zero-endpoint closure admits the $N-1$ discrete sine modes
+\begin{equation}
+  s_j^{(m)}=\sin\left(\frac{m\pi j}{N}\right),\qquad
+  k_m=\frac{m\pi}{b-a},\qquad m=1,\ldots,N-1.
+\end{equation}
+Using $s_{j-1}^{(m)}+s_{j+1}^{(m)}=2\cos(k_mh)s_j^{(m)}$ in \eqref{eq:num-B}, one obtains
+\begin{equation}
+\label{eq:num-spectrum}
+  Bs^{(m)}=-\omega_{h,m}^{2}s^{(m)},\qquad
+  \omega_{h,m}=\frac{2c_0}{h}\sin\left(\frac{k_mh}{2}\right).
+\end{equation}
+These modes constitute an orthogonal basis of the interior state space, with $\langle s^{(m)},s^{(\ell)}\rangle_h=\tfrac{b-a}{2}\delta_{m\ell}$. Expanding \eqref{eq:num-mol} in this basis reduces the semidiscrete wave equation to uncoupled harmonic oscillators with modal coefficients $a_m(t)$ satisfying $\ddot a_m=-\omega_{h,m}^2a_m$. The continuous frequency $c_0k_m$ is modified by the spatial stencil alone. Analysing all of these modes accounts for the actual finite-domain boundary conditions, as required by the matrix and energy stability pathway \cite{projectBrief,problemPack}.
+
+\subsection{Leapfrog amplification and the CFL restriction}
+For one mode, substituting $a_m^n=G^n$ into \eqref{eq:num-lf} gives
+\begin{equation}
+\label{eq:num-lf-poly}
+  G^2-\left(2-(\omega_{h,m}\Delta t)^2\right)G+1=0.
+\end{equation}
+The roots have product one. Set the Courant number $\nu=c_0\Delta t/h$. If $0<\omega_{h,m}\Delta t<2$, the roots are the distinct complex conjugates $G=\exp(\pm\mathrm{i}\theta_{L,m})$, where
+\begin{equation}
+\label{eq:num-lf-angle}
+  \theta_{L,m}=2\arcsin\left(\frac{\omega_{h,m}\Delta t}{2}\right)
+  =2\arcsin\left(\nu\sin\frac{k_mh}{2}\right).
+\end{equation}
+Modal solutions are bounded combinations of the two oscillatory factors. When $\omega_{h,m}\Delta t>2$, the roots are real and reciprocal, with one root of magnitude greater than one. At equality the repeated root is $-1$ and the general solution contains $(C_1+C_2n)(-1)^n$, so perturbations can grow linearly. The sharp bounded-mode restriction for every admissible mode on a fixed grid is therefore
+\begin{equation}
+\label{eq:num-lf-cfl}
+  \Delta t<\frac{2}{\omega_{h,N-1}}
+  \quad\Longleftrightarrow\quad
+  \nu\cos\left(\frac{\pi}{2N}\right)<1.
+\end{equation}
+The customary CFL condition $\nu\leq1$ satisfies this strict inequality on each finite Dirichlet grid. Selecting a fixed $\nu\leq\nu_*<1$ gives a stability bound uniform under grid refinement, as demonstrated by the discrete energy below. At $\nu=1$, the angle in \eqref{eq:num-lf-angle} is exactly $k_mh$ for the admissible modes, while the uniform energy coercivity estimate degenerates as the grid is refined.
+
+\subsection{Leapfrog discrete energy}
+Define the half-step elevation rate $d^{n+1/2}=(q^{n+1}-q^n)/\Delta t$. The update gives $d^{n+1/2}-d^{n-1/2}=\Delta t\,Bq^n$. Take the inner product with $(d^{n+1/2}+d^{n-1/2})/2$ and apply \eqref{eq:num-sbp} to express the change in kinetic energy:
+\begin{equation}
+\begin{aligned}
+ \frac{\|d^{n+1/2}\|_h^2-\|d^{n-1/2}\|_h^2}{2}
+ &=\frac{1}{2}\langle Bq^n,q^{n+1}-q^{n-1}\rangle_h\\
+ &=-\frac{c_0^2}{2}\langle D_+q^n,D_+q^{n+1}-D_+q^{n-1}\rangle_h.
+\end{aligned}
+\end{equation}
+Rearrangement proves conservation of the discrete half-step energy
+\begin{equation}
+\label{eq:num-lf-energy}
+  E_L^{n+1/2}=\frac12\|d^{n+1/2}\|_h^2
+  +\frac{c_0^2}{2}\langle D_+q^{n+1},D_+q^n\rangle_h,
+  \qquad E_L^{n+1/2}=E_L^{n-1/2}.
+\end{equation}
+Writing $\bar q=(q^{n+1}+q^n)/2$ shows how the conserved cross term controls the state:
+\begin{equation}
+  E_L^{n+1/2}=\frac12\|d^{n+1/2}\|_h^2
+   +\frac{c_0^2}{2}\|D_+\bar q\|_h^2
+   -\frac{c_0^2(\Delta t)^2}{8}\|D_+d^{n+1/2}\|_h^2.
+\end{equation}
+For any zero-endpoint vector $z$, the inequality $(z_{j+1}-z_j)^2\leq2(z_j^2+z_{j+1}^2)$ gives $\|D_+z\|_h\leq2\|z\|_h/h$. Hence
+\begin{equation}
+\label{eq:num-lf-coercive}
+  E_L^{n+1/2}\geq \frac{1-\nu^2}{2}\|d^{n+1/2}\|_h^2
+       +\frac{c_0^2}{2}\|D_+\bar q\|_h^2.
+\end{equation}
+Both terms on the right are controlled uniformly for $\nu\leq\nu_*<1$. The gradients of the individual levels are bounded using $D_+q^{n+1}=D_+\bar q+(\Delta t/2)D_+d^{n+1/2}$ and $D_+q^n=D_+\bar q-(\Delta t/2)D_+d^{n+1/2}$ and the same difference inequality. These estimates also apply to the difference between two numerical solutions, establishing stability with respect to perturbations of their initial levels.
+
+\subsection{Implicit midpoint amplification and energy}
+For a mode with frequency $\omega_{h,m}$, the first-order system acts through the matrix $\left(\begin{smallmatrix}0&1\\-\omega_{h,m}^2&0\end{smallmatrix}\right)$, whose eigenvalues are $\pm\mathrm{i}\omega_{h,m}$. Implicit midpoint maps its eigenvalues to the amplification roots
+\begin{equation}
+\label{eq:num-mp-g}
+  G_{M,\pm}=\frac{1\pm\mathrm{i}\omega_{h,m}\Delta t/2}
+                    {1\mp\mathrm{i}\omega_{h,m}\Delta t/2},\qquad
+  |G_{M,\pm}|=1,\qquad
+  \theta_{M,m}=2\arctan\left(\frac{\omega_{h,m}\Delta t}{2}\right).
+\end{equation}
+For every positive step size the amplification factors have unit modulus, giving oscillatory and bounded evolution in the corresponding energy coordinates.
+
+A direct energy argument makes the stability norm explicit. Using \eqref{eq:num-sbp}, define
+\begin{equation}
+\label{eq:num-mp-energy}
+  E_M^n=\frac12\|v^n\|_h^2+\frac{c_0^2}{2}\|D_+q^n\|_h^2
+       =\frac12\bigl(\|v^n\|_h^2-\langle q^n,Bq^n\rangle_h\bigr).
+\end{equation}
+Writing $\bar v=(v^{n+1}+v^n)/2$ and $\bar q=(q^{n+1}+q^n)/2$, the difference between consecutive energies, using \eqref{eq:num-mp}, is
+\begin{equation}
+\begin{aligned}
+  E_M^{n+1}-E_M^n
+  &=\langle v^{n+1}-v^n,\bar v\rangle_h
+       -\langle q^{n+1}-q^n,B\bar q\rangle_h\\
+  &=\Delta t\langle B\bar q,\bar v\rangle_h
+       -\Delta t\langle\bar v,B\bar q\rangle_h=0.
+\end{aligned}
+\end{equation}
+The positive energy is therefore conserved for all $\Delta t>0$. As initial-data differences obey the same update, implicit midpoint is unconditionally stable in this energy norm. It has no finite CFL restriction. Accuracy still requires resolution of the relevant spatial scales and temporal frequencies because the amplification angle saturates at $\pi$ as $\omega_{h,m}\Delta t$ increases.
+
+\section{Numerical dispersion and convergence}
+\label{sec:num-dispersion}
+
+\subsection{Wave phase and group velocity}
+The unit-modulus roots of the stable schemes preserve modal amplitude in their energy coordinates. Numerical phase, however, is determined by $\widetilde\omega=\theta/\Delta t$. Treating the discrete sine-mode relation as a continuous symbol in the positive wavenumber $k$, the phase and group velocities are $\widetilde c_p=\widetilde\omega/k$ and $\widetilde c_g=\mathrm{d}\widetilde\omega/\mathrm{d}k$. Inserting \eqref{eq:num-spectrum} into \eqref{eq:num-lf-angle} and \eqref{eq:num-mp-g} gives
+\begin{align}
+\label{eq:num-disp-lf}
+ \widetilde\omega_L(k)&=\frac{2}{\Delta t}\arcsin\left(\nu\sin\frac{kh}{2}\right),
+ &\widetilde c_{g,L}(k)&=\frac{c_0\cos(kh/2)}{\sqrt{1-\nu^2\sin^2(kh/2)}},\\
+\label{eq:num-disp-mp}
+ \widetilde\omega_M(k)&=\frac{2}{\Delta t}\arctan\left(\nu\sin\frac{kh}{2}\right),
+ &\widetilde c_{g,M}(k)&=\frac{c_0\cos(kh/2)}{1+\nu^2\sin^2(kh/2)}.
+\end{align}
+The group velocities describe wave-packet propagation through the numerical dispersion symbol, and the exact bounded-domain modal frequencies are obtained at $k=k_m$. In the long-wave limit $kh\ll1$ at fixed $\nu\leq1$, Taylor expansion of $\sin$, $\arcsin$ and $\arctan$ yields
+\begin{align}
+\label{eq:num-phase-exp}
+ \frac{\widetilde c_{p,L}}{c_0}&=1-\frac{1-\nu^2}{24}(kh)^2+O((kh)^4), &
+ \frac{\widetilde c_{p,M}}{c_0}&=1-\frac{1+2\nu^2}{24}(kh)^2+O((kh)^4).
+\end{align}
+Spatial differencing lowers the frequency by $O((kh)^2)$ in both schemes. Leapfrog's temporal contribution partly offsets this frequency defect, whereas midpoint's temporal contribution increases it. For fixed $k$, the accumulated phase difference at time $t$ and the travel-time delay of a specified monochromatic crest over distance $S$ are
+\begin{equation}
+\label{eq:num-phase-lag}
+ \Delta\varphi(t)=(\widetilde\omega-c_0k)t,\qquad
+ \Delta T_{\mathrm{crest}}=S\left(\frac{1}{\widetilde c_p}-\frac{1}{c_0}\right).
+\end{equation}
+For example, a $100\,\mathrm{km}$ wavelength with $h=5\,\mathrm{km}$ and $\nu=0.5$ gives $\widetilde c_{p,L}\simeq231.56\,\mathrm{m\,s^{-1}}$ and $\widetilde c_{p,M}\simeq230.86\,\mathrm{m\,s^{-1}}$. Thus over a hypothetical distance of $5000\,\mathrm{km}$, \eqref{eq:num-phase-lag} predicts delays of approximately $66.7$ and $132.8\,\mathrm{s}$, respectively \cite{teamReadme,topicSlides}. The calculation concerns a single sinusoidal crest. A compact pulse has multiple spectral components and its threshold-based arrival is affected by the corresponding phase distortions and sampling procedure. Energy conservation and phase fidelity therefore require distinct diagnostics.
+
+\subsection{Consistency, stability and global convergence}
+Let $Q^n$ and $V^n$ denote exact elevation and elevation-rate vectors sampled on the grid, and suppose the IBVP solution is sufficiently smooth, with compatible, exactly enforced boundary data. Set $e^n=Q^n-q^n$. For leapfrog the residual \eqref{eq:num-lf-residual} forces the same stable recurrence for $e^n$ with additive acceleration $\tau^n$. Applying the energy calculation above to this error equation yields
+\begin{equation}
+\label{eq:num-forced-lf}
+  E_{L,e}^{n+1/2}-E_{L,e}^{n-1/2}
+  =\frac{\Delta t}{2}\langle\tau^n,d_e^{n+1/2}+d_e^{n-1/2}\rangle_h,
+\end{equation}
+where $d_e^{n+1/2}=(e^{n+1}-e^n)/\Delta t$, and $E_{L,e}$ is \eqref{eq:num-lf-energy} evaluated on the error. Using \eqref{eq:num-lf-coercive} and Cauchy--Schwarz, then dividing by the sum of the square roots of the adjacent error energies whenever it is positive, gives
+\begin{equation}
+  \sqrt{E_{L,e}^{n+1/2}}\leq \sqrt{E_{L,e}^{n-1/2}}+C\Delta t\|\tau^n\|_h.
+\end{equation}
+Here $C$ is independent of $h$ and $\Delta t$ for $\nu\leq\nu_*<1$. With exact initial elevation, $e^0=0$, the start-up analysis gives $\sqrt{E_{L,e}^{1/2}}=\|e^1/\Delta t\|_h/\sqrt{2}=O((\Delta t)^2+\Delta t\,h^2)$. Summing over the steps to fixed final time $T$ bounds the error energy norm by $O(h^2+(\Delta t)^2)$.
+
+For midpoint let $\mathcal E^n=(Q^n-q^n,V^n-v^n)^\top$, with energy norm $\|(y,z)^\top\|_{\mathcal H}=(c_0^2\|D_+y\|_h^2+\|z\|_h^2)^{1/2}$. Inserting exact samples into \eqref{eq:num-mp} gives the forced error equation
+\begin{equation}
+  \frac{\mathcal E^{n+1}-\mathcal E^n}{\Delta t}
+   =\mathsf L\frac{\mathcal E^{n+1}+\mathcal E^n}{2}+\mathcal R^n,
+  \qquad \mathsf L=\begin{pmatrix}0&I\\ B&0\end{pmatrix},
+\end{equation}
+where $\mathcal R^n$ contains the spatial and temporal consistency residuals. Their $\mathcal H$-norm is $O(h^2+(\Delta t)^2)$ under sufficient regularity, including the spatial derivative of the elevation-equation residual. The identity \eqref{eq:num-sbp} makes $\mathsf L$ skew-adjoint in the energy inner product. Taking that inner product with the sum of the adjacent error states and using Cauchy--Schwarz shows that
+\begin{equation}
+  \|\mathcal E^{n+1}\|_{\mathcal H}\leq\|\mathcal E^n\|_{\mathcal H}
+       +\Delta t\|\mathcal R^n\|_{\mathcal H}.
+\end{equation}
+With exact sampled initial data, summation over a fixed time interval yields the same second-order global bound for MP, with no CFL assumption. For a zero-endpoint grid vector, $|e_j|=|h\sum_{i=0}^{j-1}(D_+e)_i|\leq\sqrt{b-a}\|D_+e\|_h$. The gradient bounds therefore also imply an $O(h^2+(\Delta t)^2)$ nodal maximum error in elevation for the smooth problem. This convergence argument depends on the stated regularity. The compact tsunami pulse is only piecewise twice differentiable, so smooth verification tests are essential for measuring the formal order, alongside direct trace refinement for the physical calculation \cite{projectBrief,teamReadme,tutorial11}.
+
+\section{Extension to spatially varying depth}
+
+\subsection{Bathymetry and the governing equations}
+
+The constant-depth approximation assigns the receiving station's depth to the entire propagation path. A physically motivated extension replaces this scalar depth with a prescribed, time-independent function $H(x)>0$. The project presentation specifies the NOAA ETOPO 2022 global relief model at 15 arc-second resolution, restricted to $38.28^{\circ}$--$38.77^{\circ}$ N and $142.34^{\circ}$--$148.73^{\circ}$ E \cite{noaaEtopo,etopoGrid,topicSlides}. The positions of the earthquake and DART 21418 determine the ends of the shorter great-circle arc. Let $\boldsymbol r_s$ and $\boldsymbol r_d$ be their outward unit position vectors on a sphere, and let $\vartheta=D/R$ be their central angle. At $x\in[0,D]$, set $\xi=x/D$. The vector
+\begin{equation}
+ \boldsymbol r(x)=
+ \frac{\sin((1-\xi)\vartheta)}{\sin\vartheta}\boldsymbol r_s
+ +\frac{\sin(\xi\vartheta)}{\sin\vartheta}\boldsymbol r_d
+ \label{eq:ext-slerp}
+\end{equation}
+has unit length and parameterises the prescribed arc by distance. Its latitude and longitude locate the corresponding cell in the geographic elevation grid. For fractional cell coordinates $\alpha,\beta\in[0,1]$, the bilinearly interpolated elevation is
+\begin{equation*}
+ z=(1-\alpha)(1-\beta)z_{00}+\alpha(1-\beta)z_{10}
+ +(1-\alpha)\beta z_{01}+\alpha\beta z_{11}.
+\end{equation*}
+Using $H(x)=-z(x)$ in submerged cells determines depth independently of the measured arrival. Extend this profile to $[a,b]$ by $H(x)=H(0)$ for $x<0$ and $H(x)=H(D)$ for $x>D$. The interpolated endpoint depths are approximately $H(0)=959.95\,\mathrm{m}$ and $H(D)=5723.34\,\mathrm{m}$, as obtained from the specified grid \cite{noaaEtopo,etopoGrid}. The interpolant is continuous and piecewise smooth. The analysis assumes that there exist positive constants $H_{\min},H_{\max}$ satisfying $H_{\min}\leq H(x)\leq H_{\max}$ throughout the extended domain.
+
+The linearised mass and momentum balances for stationary but nonuniform depth are
+\begin{equation}
+ \eta_t+(H(x)u)_x=0,\qquad u_t=-g\eta_x.
+ \label{eq:ext-system}
+\end{equation}
+Differentiating the first equation with respect to time and substituting the second yields
+\begin{equation}
+ \eta_{tt}=g(H(x)\eta_x)_x=(p(x)\eta_x)_x,
+ \qquad p(x)=gH(x).
+ \label{eq:ext-pde}
+\end{equation}
+For differentiable $H$, the right-hand side expands to $gH\eta_{xx}+gH_x\eta_x$. The additional gradient term follows directly from the flux form of mass balance and accounts for the influence of the depth gradient. In particular, an elevation profile translated at a prescribed local wave speed generally does not satisfy \eqref{eq:ext-pde}.
+
+To isolate the change in bathymetry, the scalar initial data remain $\eta(x,0)=f(x)$ and $\eta_t(x,0)=-c_0 f'(x)$, with $\eta(a,t)=\eta(b,t)=0$ and the original final time $T$. Consistency with the first equation of \eqref{eq:ext-system} is obtained by choosing the initial transport $H(x)u(x,0)=c_0 f(x)$. The initial velocity is therefore $c_0f(x)/H(x)$. This controls the initial elevation and its rate while allowing the depth to influence subsequent wave motion. A varying depth generally produces transmitted and reflected components, including a left-going component of the evolution.
+
+\subsection{Characteristics, energy and travel-time bounds}
+
+The principal coefficient matrix of \eqref{eq:ext-system}, in the order $(\eta,u)$, is
+\begin{equation*}
+ \mathsf A_H(x)=\begin{pmatrix}0&H(x)\\g&0\end{pmatrix},
+ \qquad \det(\mathsf A_H-\lambda I)=\lambda^2-gH(x).
+\end{equation*}
+The term $H_xu$ in the mass balance is of lower differential order. Positive $H$ gives two real characteristic speeds $\lambda_{\pm}=\pm\sqrt{gH(x)}$. Along the first right-going characteristic from the initial support boundary $x=0$, $dx/dt=\sqrt{gH(x)}$. Thus the earliest possible signal along the prescribed path reaches the station after
+\begin{equation}
+ T_{\mathrm{front}}=\int_0^D\frac{dx}{\sqrt{gH(x)}}
+ \ \geq\ \frac{D}{\sqrt{gH_{\max}}}.
+ \label{eq:ext-front}
+\end{equation}
+Finite propagation gives a front-arrival bound even when scattering alters the waveform behind that characteristic. A positive elevation threshold can be reached later, and its detection additionally depends on the sampling clock. Trapezoidal quadrature of \eqref{eq:ext-front} with the specified interpolated depth at $1{,}001$, $10{,}001$ and $100{,}001$ equally spaced arc points gives $2719.0513$, $2719.0549$ and $2719.0549\,\mathrm{s}$, respectively. These reproduce the presentation's values to within $0.01\,\mathrm{s}$ \cite[slide 20]{topicSlides}. Thus $T_{\mathrm{front}}\approx2719.1\,\mathrm{s}$ (06:31:42.1 UTC). The regional maximum depth $7684.338\,\mathrm{m}$ alone yields the lower bound $2011.4\,\mathrm{s}$ (approximately 06:19:54 UTC). Even the most favourable depth bound places the first possible signal beyond the upper tolerance time of 06:18 UTC in this fixed-source model. On the full computational domain, the maximum characteristic displacement through $T$ is bounded by $T\sqrt{gH_{\max}}$, approximately $906\,\mathrm{km}$ using this regional maximum. Since the initial support is at least $1380\,\mathrm{km}$ from either boundary, reflected signals from the artificial endpoints cannot affect the continuum solution during this window.
+
+For small depth perturbations $\delta H$ along a fixed path, the first variation of the front travel time is
+\begin{equation*}
+ \delta T_{\mathrm{front}}=-\frac{1}{2\sqrt{g}}\int_0^D
+ H(x)^{-3/2}\delta H(x)\,dx.
+\end{equation*}
+The factor $H^{-3/2}$ makes shallow segments particularly influential. The equivalent uniform depth preserving the travel time is
+\begin{equation*}
+ H_{\mathrm{eff}}=\left(\frac{1}{D}\int_0^D H(x)^{-1/2}\,dx\right)^{-2}.
+\end{equation*}
+It is at most the arithmetic path-average depth by Jensen's inequality for $H\mapsto H^{-1/2}$.
+
+The scalar wave energy extends naturally to
+\begin{equation}
+ E_H(t)=\frac12\int_a^b\bigl(\eta_t^2+p(x)\eta_x^2\bigr)\,dx,
+ \qquad \frac{dE_H}{dt}=\bigl[p(x)\eta_x\eta_t\bigr]_a^b=0.
+ \label{eq:ext-energy}
+\end{equation}
+The derivative follows from integration by parts using \eqref{eq:ext-pde}, the time independence of $p$, and the homogeneous Dirichlet boundary data. For a piecewise-smooth coefficient the identity is interpreted in the weak form, so the internal flux contributions cancel. Positivity of $p$ and the boundary conditions again give uniqueness by applying this identity to the difference of two solutions with identical initial data.
+
+\subsection{Conservative discretisation and stability}
+
+The spatial operator should approximate the derivative of the flux as a whole. Define the midpoint $x_{j+1/2}=x_j+h/2$ and $p_{j+1/2}=p(x_{j+1/2})$. With $q_0=q_N=0$, the face flux and its discrete divergence are
+\begin{align}
+ F_{j+1/2}&=p_{j+1/2}\frac{q_{j+1}-q_j}{h},\\
+ (B_Hq)_j&=\frac{F_{j+1/2}-F_{j-1/2}}{h}
+ =\frac{p_{j+1/2}q_{j+1}-(p_{j+1/2}+p_{j-1/2})q_j
+ +p_{j-1/2}q_{j-1}}{h^2}.
+ \label{eq:ext-flux}
+\end{align}
+The interior matrix is symmetric tridiagonal; the first and last rows use the known endpoint values. For smooth $p$ and $\eta$, Taylor expansion about the face gives $D_+\eta_j=\eta_x(x_{j+1/2})+(h^2/24)\eta_{xxx}(x_{j+1/2})+O(h^4)$. Expanding the resulting fluxes about $x_j$ then yields
+\begin{equation*}
+ (B_H\eta)_j=(p\eta_x)_x(x_j)
+ +\frac{h^2}{24}\left[(p\eta_x)_{xxx}+(p\eta_{xxx})_x\right]_{x_j}
+ +O(h^4).
+\end{equation*}
+This is second-order spatial consistency under sufficient smoothness. The ETOPO interpolation can introduce derivative discontinuities, and therefore the theoretical smooth-data order must be checked separately from the refinement of the bathymetric station trace.
+
+Discrete summation by parts gives
+\begin{equation}
+ \langle y,-B_Hq\rangle_h
+ = h\sum_{j=0}^{N-1}p_{j+1/2}(D_+y_j)(D_+q_j).
+ \label{eq:ext-spd}
+\end{equation}
+Write $K_H=-B_H$ and define $\|D_+q\|_{p,h}^2=h\sum_{j=0}^{N-1}p_{j+1/2}(D_+q_j)^2$. The zero endpoints make $K_H$ positive definite. The spectral theorem provides an orthogonal basis of real eigenvectors of $K_H$, with positive eigenvalues $\lambda_m$. Thus each semi-discrete mode satisfies $a_m''=-\lambda_m a_m$. By replacing $B$ with $B_H$ in the two time integrators and their initialisation, their previous derivations apply to every such mode. In particular, leapfrog is stable on the fixed grid when
+\begin{equation}
+ \Delta t\sqrt{\lambda_{\max}(K_H)}<2.
+ \label{eq:ext-spectral-cfl}
+\end{equation}
+At equality the modal characteristic equation has a repeated root $-1$ and admits linearly growing solutions. The Rayleigh quotient and $\|D_+q\|_h^2\leq 4\|q\|_h^2/h^2$ imply $\lambda_{\max}(K_H)\leq 4gH_{\max}/h^2$. Consequently $\sqrt{gH_{\max}}\Delta t/h<1$ is a simple sufficient condition suitable for selecting the time step without computing the spectrum. A fixed value strictly below unity yields uniform control through the weighted energy. When the depth is constant, \eqref{eq:ext-flux} reduces to $c_0^2D_{xx}$ for $H=H_0$.
+
+The weighted discrete invariants of the two integrators are
+\begin{align}
+ E_{H,L}^{n+1/2}&=\frac12\left\|\frac{q^{n+1}-q^n}{\Delta t}\right\|_h^2
+ +\frac h2\sum_{j=0}^{N-1}p_{j+1/2}(D_+q_j^{n+1})(D_+q_j^n),\\
+ E_{H,M}^n&=\frac12\|v^n\|_h^2+\frac12\|D_+q^n\|_{p,h}^2.
+ \label{eq:ext-discrete-energies}
+\end{align}
+They follow by the same inner-product cancellations as in the constant-depth case, using \eqref{eq:ext-spd}. Let $V=(q^{n+1}-q^n)/\Delta t$ and $Q=(q^{n+1}+q^n)/2$. The leapfrog invariant can be expressed as
+\begin{equation*}
+ E_{H,L}^{n+1/2}=\tfrac12\langle V,(I-\tfrac14\Delta t^2 K_H)V\rangle_h
+ +\tfrac12\langle Q,K_HQ\rangle_h.
+\end{equation*}
+Both terms control the solution under \eqref{eq:ext-spectral-cfl}. For implicit midpoint the amplification factors are $(1\pm\mathrm i\Delta t\sqrt{\lambda_m}/2)/(1\mp\mathrm i\Delta t\sqrt{\lambda_m}/2)$ and have unit modulus at all positive step sizes. Its step matrix $I-\Delta t^2B_H/4=I+\Delta t^2 K_H/4$ is positive definite. Thus a single tridiagonal factorisation can be reused for fixed $H,h,\Delta t$. Accuracy and phase fidelity still govern the practical choice of $\Delta t$.
+
+\section{Mathematical basis for numerical verification}
+
+\subsection{Reference solutions and separated refinement}
+
+The verification procedure is designed to distinguish spatial approximation error, temporal approximation error, stability and phase fidelity, consistent with the course brief \cite{projectBrief,problemPack,authenticPack}. On the dimensionless interval $[0,1]$ with $c=1$, homogeneous Dirichlet data and initial conditions $\eta(x,0)=\sin(\pi x)$, $\eta_t(x,0)=0$, the exact solution is
+\begin{equation*}
+ \eta(x,t)=\sin(\pi x)\cos(\pi t).
+\end{equation*}
+For the same sampled initial data on a grid with $N$ subintervals, the exact semi-discrete solution is $q_j(t)=\sin(\pi x_j)\cos(\omega_h t)$, where $\omega_h=2h^{-1}\sin(\pi h/2)$. Comparing with the latter removes the spatial discretisation error from the temporal order test. At $T=0.375$, define the maximum nodal error and observed order for successive halvings of the step being tested by
+\begin{equation}
+ e_\infty=\max_{1\le j<N}|q_j^M-q_{\mathrm{ref}}(x_j,T)|,
+ \qquad P_{\mathrm{obs}}=\log_2(e_{\mathrm{coarse}}/e_{\mathrm{fine}}).
+ \label{eq:ver-order}
+\end{equation}
+The project protocol fixes $M=1536$ and varies $N=16,32,64,128$ against the continuous reference for spatial accuracy. It fixes $N=64$ and varies $M=32,64,128,256$ against the semi-discrete reference for temporal accuracy \cite[sec. 6.1]{teamReadme}. The reference difference $|\cos(\omega_h T)-\cos(\pi T)|$ directly quantifies the purely spatial contribution, so the chosen temporal step can be checked against that contribution rather than assumed sufficiently small. An observed order close to two in each separated sequence is the relevant smooth-data prediction.
+
+A smooth test for the variable-coefficient operator uses the dimensionless wave coefficient $p(x)=1+2x(1-x)$ and profile $\phi(x)=x(1-x)$ on $[0,1]$ \cite[slide 21]{topicSlides}. Since $\phi''=-2$ and $(\phi')^2=1-4\phi$, one obtains
+\begin{equation*}
+ (p\phi')'=2(\phi')^2-2(1+2\phi)=-12\phi.
+\end{equation*}
+The exact solution $\eta(x,t)=\phi(x)\cos(\sqrt{12}\,t)$ gives a smooth, compatible reference for spatial refinement. At fixed $h$, a time-refinement experiment can instead use an eigenvector $s$ of $K_H$, normalised in any fixed norm, with eigenvalue $\lambda>0$. The exact grid reference for initial data $(s,0)$ is $q(t)=s\cos(\sqrt\lambda\,t)$. The sampled continuous eigenfunction $\phi$ need not be a discrete eigenvector: indeed \eqref{eq:ext-flux} gives $(B_H\phi)_j=-12\phi(x_j)+h^2$ on this uniform grid. This distinction prevents spatial error from contaminating the temporal test. Setting every face depth to $H_0$ provides an additional algebraic reduction test of the two variable-depth solvers against the baseline.
+
+\subsection{Stability, fidelity and computational cost}
+
+A stability experiment must excite modes that can violate the predicted restriction. For the constant-depth benchmark on $N=64$ subintervals, prescribe the highest admissible mode $s_j=\sin(63\pi j/64)$ with zero initial rate, evolve for 100 steps, and measure $\max_{n,j}|q_j^n|$. The prescribed trials use $\nu=0.95$ and $1.05$ for both methods, with $\nu=3$ also for midpoint \cite[sec. 6.2]{teamReadme}. The modal theory predicts bounded leapfrog oscillations below the spectral limit and growth above it. For nonuniform depth, the analogous stress uses the eigenvector of $K_H$ corresponding to $\lambda_{\max}$, with $\Delta t=0.95(2/\sqrt{\lambda_{\max}})$ and $\Delta t=1.05(2/\sqrt{\lambda_{\max}})$. This design directly tests the bound in \eqref{eq:ext-spectral-cfl}; low-frequency initial data alone could fail to expose its violation.
+
+For long-time fidelity, the project uses $N=80$, mode $m=8$, $\nu=0.5$ and a duration of 50 continuous periods, with initial elevation $s_j=\sin(m\pi j/N)$ and zero rate. The modal projection $a_n=\langle q^n,s\rangle_h/\langle s,s\rangle_h$ is paired with the following quadrature component:
+\begin{equation*}
+ z_n=\begin{cases}
+ (a_{n-1}-a_n\cos\theta_{L,m})/\sin\theta_{L,m}, &\text{leapfrog},\\[2pt]
+ -\langle v^n,s\rangle_h/(\omega_{h,m}\langle s,s\rangle_h), &\text{midpoint}.
+ \end{cases}
+\end{equation*}
+The leapfrog expression is obtained by inverting the cosine subtraction identity for a pure mode. The diagnostic amplitude is $\sqrt{a_n^2+z_n^2}$, and the phase is the unwrapped sequence of $\operatorname{atan2}(z_n,a_n)$. The deviation from $ck_m t_n$ (with $c=1$ in the benchmark) measures phase error against the continuous wave. Energy fidelity is assessed using the appropriate scheme invariant through the maximum relative energy drift from its first recorded value. An interior Courant number such as $0.5$ reveals the phase defect that vanishes for the particular grid-aligned sine benchmark at $\nu=1$ \cite{problemPack,teamReadme}.
+
+A fair cost comparison sets a common error target before timing the solvers. Here $e_\infty\leq10^{-4}$ is the target on the smooth standing wave at $T=0.375$, with $\nu=0.5$ and candidate $N=16,32,64,128$. The first qualifying configuration for each method is timed seven times, including initialisation and midpoint factorisation. Reporting the median, grid resolution, step count and actual error at that configuration accounts for both the cost per step and the number of steps required to achieve the accuracy target \cite[sec. 6.4]{teamReadme}.
+
+\subsection{Station-trace error and reliability of arrival detection}
+
+To evaluate the arrival functional in \eqref{eq:arrival-detector}, a grid solution must be observed at the same space-time coordinates as the buoy record. For $x_j\leq D\leq x_{j+1}$, the spatially interpolated station elevation is $\widehat\eta^n(D)=(1-\alpha)q_j^n+\alpha q_{j+1}^n$, where $\alpha=(D-x_j)/h$. For $t_n\leq\tau_i-t_s\leq t_{n+1}$, form
+\begin{equation}\label{eq:ver-interpolation}
+ \widetilde Y_i=(1-\beta_i)\widehat\eta^n(D)+\beta_i\widehat\eta^{n+1}(D),
+ \qquad \beta_i=\frac{\tau_i-t_s-t_n}{\Delta t}.
+\end{equation}
+The exact constant-depth trace is $Y_i=f(D-c_0(\tau_i-t_s))$. Its maximum sampled height error, $\max_i|\widetilde Y_i-Y_i|$, can be compared with the threshold margin in \eqref{eq:arrival-margin}. The same threshold $\gamma=0.10\,\mathrm{m}$, window and two-sample rule apply to both traces.
+
+For the varying-depth model, with no translated-pulse reference, station-trace refinement compares successive predictions on spacings $2$, $1$, $0.5$ and $0.25\,\mathrm{km}$ at a maximum-speed Courant target of $0.5$ (choose integer $M$ so $\Delta t=T/M$). Hold the bathymetric profile fixed throughout and also inspect numerical elevations before the front time \eqref{eq:ext-front}. An implicit method couples the entire spatial grid in a single update, so small pre-front numerical values are possible even though the continuum equation has finite propagation speed. Pre-front values should be compared with the prescribed positive threshold. Successive trace differences and agreement of detected minutes provide empirical resolution checks. A rigorous arrival guarantee would additionally require an error bound against the exact sampled trace.
+
+\section{Mathematical implications for model assessment}
+
+The two depth configurations define distinct continuous models with the same initial surface displacement, initial elevation rate, origin time, idealised route and detection rule. For either model, stability and convergence establish that the discrete solution approaches its specified continuous evolution under the applicable regularity and time-step conditions. The analytical front bounds and the common arrival functional permit the model's timing capacity to be assessed independently of the particular time integrator. The verification framework also requires the elevation trace near the detection threshold to be resolved, since a small field error alone need not preserve a discrete arrival time. This reasoning follows the course's numerical verification and controlled model-improvement examples \cite{tutorial11,soilSlides,soilTests}.
+
+The interpretation of one observed arrival remains conditional on the specified source support and its timing, the route, the depth profile and the observation-processing rule. A fitted propagation speed or an inferred effective depth can absorb changes in these quantities, as the arrival-time sensitivity relations demonstrate. The finite-source extension proposed in the project presentation \cite{topicSlides} would specify the source and its rupture time from independent information, and test that fixed specification at a further receiving station. The present mathematical analysis consequently defines a retrospective test of two reduced one-dimensional models and the verification requirements for their numerical solutions.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{teamReadme}
+MTH321 Project 3 team. \emph{Topic 2: Can a one-dimensional wave model explain the arrival of the 2011 Tohoku tsunami?} Project modelling and reproduction notes, \texttt{README.md}, Secs.~2--7 and Appendix C (supplied project material).
+
+\bibitem{topicSlides}
+MTH321 Project 3 team. \emph{The 2011 Tohoku Tsunami: Modelling the Arrival at DART 21418}. Topic 2 presentation, slides 3--23 (supplied project material).
+
+\bibitem{projectBrief}
+MTH321. \emph{Project 3 Brief: PDE Initial--Boundary Value Problems}. Weeks 10--13, pp.~1--4 (supplied course handout).
+
+\bibitem{authenticPack}
+MTH321. \emph{Project 3 Authentic-Situation Problem Pack: PDE Initial--Boundary Value Problems}. Topic 2, pp.~3--4 (supplied course handout).
+
+\bibitem{levequeFDM}
+LeVeque, R. J. (2007). \emph{Finite Difference Methods for Ordinary and Partial Differential Equations: Steady-State and Time-Dependent Problems}. Society for Industrial and Applied Mathematics, Philadelphia. \url{https://faculty.washington.edu/rjl/fdmbook/}.
+
+\bibitem{levequeTsunami}
+LeVeque, R. J., George, D. L., and Berger, M. J. (2011). Tsunami modelling with adaptively refined finite volume methods. \emph{Acta Numerica}, \textbf{20}, 211--289. \href{https://doi.org/10.1017/S0962492911000043}{doi:10.1017/S0962492911000043}.
+
+\bibitem{noaaDart}
+NOAA National Centers for Environmental Information. \emph{March 11, 2011 DART Data}. Tohoku earthquake event metadata, DART station 21418 and residual water-column observations. \url{https://www.ngdc.noaa.gov/hazard/dart/2011honshu_dart.html}. Station record: \href{https://www.ngdc.noaa.gov/hazard/data/DART/20110311_honshu/dart21418_20110301to20110320_meter.txt}{\texttt{dart21418\_20110301to20110320\_meter.txt}}. Accessed 17 December 2026.
+
+\bibitem{problemPack}
+MTH321. \emph{Project 3 Problem Pack: PDE Initial--Boundary Value Problems}. Wave-equation direction and evidence requirements, pp.~1--3 (supplied course handout).
+
+\bibitem{tutorial11}
+MTH321. \emph{Soil Heat Models and Predictive Validation: Numerical Solution, Model Improvement and Scientific Reporting}. Tutorial 11 supplementary slides, particularly slides 7--18, 25--27 and 48 (supplied course material).
+
+\bibitem{noaaEtopo}
+NOAA National Centers for Environmental Information (2022). \emph{ETOPO 2022 15 Arc-Second Global Relief Model}. NOAA NCEI. \href{https://doi.org/10.25921/fd45-gt74}{doi:10.25921/fd45-gt74}. Product documentation: \url{https://www.ncei.noaa.gov/products/etopo-global-relief-model}. Accessed 17 December 2026.
+
+\bibitem{etopoGrid}
+NOAA Pacific Islands Fisheries Science Center. \emph{ETOPO 2022 v1, 15 Arc-Second Grid}. ERDDAP grid interface, regional data subset used in the project presentation. \url{https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.html}. \href{https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.csv0?z\%5B(38.28):1:(38.77)\%5D\%5B(142.34):1:(148.73)\%5D}{Regional subset (CSV)}. Accessed 17 December 2026.
+
+\bibitem{soilSlides}
+MTH321. \emph{How Far Does the Daily Heat Signal Travel? From Solver Verification to a Critical Test of a Soil-Temperature Model}. Project 3 soil heat diffusion case study (supplied course material).
+
+\bibitem{soilTests}
+MTH321. \emph{From a Verified Solver to a Credible Soil-Temperature Model: Further Tests of the MTH321 Case Study}. 1 December 2026 (supplied course material).
+\end{thebibliography}
+\endgroup
+\end{document}
