@@ -104,7 +104,7 @@ At \(232.28\,\mathrm{m\,s^{-1}}\) the front takes \(D/c_0=2{,}377.5\) s. The lev
 \]
 The rise reaches the station \(52.9\) s after the front. The 06:27 and 06:28 samples both qualify.
 \end{columns}
-\closing{With zero elevation at \(x=\pm1{,}500\) km, the front travels only 767 km by \(T=3{,}300\) s in this test.}
+\closing{With zero elevation at \(x=\pm1{,}500\) km, the front travels only 767 km by \(T=3{,}300\) s in this test. At 21413 the front can pass \(L\) before 08:00, so that run uses a radiating right end through 08:00.}
 \note{The time origin is the earthquake. Arriving at the leading edge gives zero height, so comparing the edge alone to a positive threshold would miss almost a minute.}
 \end{frame}
 
@@ -210,7 +210,7 @@ At DART 21418, interpolate each solution in space and time. Measure the largest 
 \end{tabular*}}
 \blockgap
 The closest exact sample lies 0.02521 m from the threshold. Every LF and MP error stays below that margin, so all 41 decisions agree with the exact pulse. Both schemes give \textbf{06:27} on every grid.
-\closing{At \(h=1\) km, FV also gives 06:27 despite a 16.6 cm error. Numerical diffusion spreads the pulse and brings the coarsest FV crossing forward by one minute.}
+\closing{At \(h=0.25\) km, FV preserves all 41 threshold decisions and still gives 06:27, although its largest error, 0.04819 m, exceeds the 0.02521 m margin. On the coarsest grid, FV diffusion brings the crossing forward to 06:26.}
 \note{The margin provides a sufficient condition for retaining the minute. It is not necessary. Even with quarter-kilometre spacing the FV error exceeds the margin.}
 \end{frame}
 
@@ -273,7 +273,7 @@ The maximum depth in the 21418 corridor, \(H_{\max}=7{,}684.34\) m, bounds the e
  t_f\ge D/\sqrt{gH_{\max}}=2{,}011.4\ \mathrm{s}
   \quad>\quad 1{,}717+180=1{,}897\ \mathrm{s}.
 \]
-\closing{The earliest front still misses the three-minute tolerance. With a radiating right end and \(h=0.5\)~km, LF and MP give identical minutes in both ETOPO columns.}
+\closing{The earliest front still misses the three-minute tolerance. With a radiating right end and \(h=0.5\)~km, LF and MP give identical minutes in both ETOPO columns. The bound assumes an initial wave with no support ahead of the earthquake origin.}
 \note{The finite-speed bound concerns the continuous model. It assumes the initial wave has no support ahead of the earthquake origin. A distributed source would change that assumption.}
 \end{frame}
 
@@ -284,7 +284,7 @@ The maximum depth in the 21418 corridor, \(H_{\max}=7{,}684.34\) m, bounds the e
 Fit the 21418 crossing to 06:15 by shortening the constant-depth path by \(s=D_1+d_\theta-c_1(1{,}717\,\mathrm{s})=165.72\)~km. At 21413 the same shift gives a crossing at 07:02:07 and a detected arrival at \textbf{07:03}.
 \blockgap
 \sitefig[33mm]{transfer.pdf}
-\figend{Each interval gives all shortenings that reproduce one observed minute. They overlap by just 1.61 km. The first station's midpoint choice would give 07:02 at the second. The fit cannot identify a unique source.}
+\figend{Each interval gives all shortenings that reproduce one observed minute. They overlap by just 1.61 km. The first station's midpoint choice would give 07:02 at the second. This retrospective fit uses one earthquake and cannot identify a unique source.}
 \note{This is an exploratory adjustment using one earthquake. The filled left endpoints are included. An open right endpoint would push the crossing to the previous minute. The second comparison does not independently validate a new source location.}
 \end{frame}
 

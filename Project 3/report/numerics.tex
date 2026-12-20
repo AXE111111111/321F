@@ -130,7 +130,7 @@ $m=(\eta-H_0u/c_0)/2$. Equation~\eqref{eq:pde} gives
 $p_t+c_0p_x=0$, $m_t-c_0m_x=0$ and $\eta=p+m$. For the right-going pulse
 we take $p=f$, $m=0$ at launch. For the standing wave each carries half
 the initial elevation. Integrate the transport equations over a cell.
-Using the upstream states in the two fluxes~\cite{leveque} and a forward
+Using the upstream states in the two fluxes (LeVeque, 2002) and a forward
 Euler step yields, for $\nu=c_0k/h$,
 \begin{equation}
  p_j^{n+1}=(1-\nu)p_j^n+\nu p_{j-1}^n,\qquad
@@ -182,3 +182,9 @@ At steps $1,\lfloor M/2\rfloor,M$ we substitute the event solution of
 \eqref{eq:mp} back into the linear system. The largest infinity-norm
 residual divided by the right-hand-side norm is below $10^{-14}$.
 Factorisation and each subsequent solve cost $O(N)$ operations.
+The independent check in \code{independent.py} uses \code{scipy.linalg.expm}
+for the reference exponential, \code{numpy.linalg.solve} for dense solves,
+\code{scipy.interpolate.RegularGridInterpolator} for bilinear ETOPO sampling
+and \code{scipy.spatial.transform.Rotation} for points along the spherical arc;
+the driven reflection solve in \code{reflection.py} uses
+\code{scipy.linalg.solve_banded}.

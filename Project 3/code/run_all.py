@@ -14,6 +14,20 @@ import report_tables
 import independent, tests, bench, observations, bathymetry, sitemap, event, reflection, eventplots, movie
 
 
+REQUIRED_ROWS = {
+    "transfer": (2, ("station", "exact_minute", "shortening_low_m", "shortening_high_exclusive_m")),
+    "variable_test": (8, ("method", "N", "M", "error")),
+    "bench_convergence": (30, ("axis", "method", "N", "M", "max_error")),
+    "bench_fidelity_summary": (9, ("method", "measured_error_rad", "predicted_error_rad", "measured_amplitude", "predicted_amplitude")),
+}
+
+FIGURES = {
+    "bathy.pdf", "bench_convergence.pdf", "bench_fidelity.pdf", "bench_stress.pdf",
+    "boundary.pdf", "dart_observations.pdf", "evolution.pdf", "rates.pdf",
+    "reflection.pdf", "sites.pdf", "transfer.pdf",
+}
+
+
 def verify(out):
     def rows(name):
         with (out / (name + ".csv")).open(encoding="utf8") as f:
@@ -26,6 +40,17 @@ def verify(out):
             raise AssertionError(name)
         checks[name] = True
 
+    for name, (count, columns) in REQUIRED_ROWS.items():
+        table = rows(name)
+        ok(
+            name + " rows and columns",
+            len(table) == count
+            and all(z.get(c) not in (None, "") for z in table for c in columns),
+        )
+    ok(
+        "variable-coefficient orders present",
+        sum(1 for z in rows("variable_test") if z["order"]) == 6,
+    )
     s = rows("dart_summary")
     ok("window censoring", len(s) == 4 and s[2]["observed_utc"] == s[2]["exact_utc"] == "")
     ok("two measured arrival times", event.read_observations(out) == {21418: 1717, 21413: 4597})
@@ -131,7 +156,12 @@ def verify(out):
     )
     ok("six matched targets", sum(z["passed"] == "True" for z in rows("bench_cost")) == 6)
     ok("driven reflection", max(float(z["discrepancy"]) for z in rows("reflection")) < 1.0e-10)
-    ok("figures", len(list(out.glob("*.pdf"))) == 11 and (out / "boundary.gif").is_file())
+    ok(
+        "figures",
+        {q.name for q in out.glob("*.pdf")} == FIGURES
+        and all((out / q).stat().st_size > 0 for q in FIGURES)
+        and (out / "boundary.gif").is_file(),
+    )
     return checks
 
 

@@ -16,7 +16,7 @@ $7.484\times10^{-6}$ for MP. The six successive orders lie between
 $1.9977$ and $2.0001$. This tests the combined error for a smooth profile.
 
 \subsection{Where the extra travel time accumulates}
-We sample the NOAA ETOPO 2022 surface grid~\cite{etopo} along each
+We sample the NOAA ETOPO 2022 surface grid (NOAA NCEI, 2022) along each
 shorter spherical arc, using 20,001 equally spaced positions. Bilinear
 interpolation at the $15$-arcsecond pixel centres gives elevation, which
 we negate for depth. We interpolate depth linearly to cell faces and
@@ -26,16 +26,18 @@ the catalogue's $5{,}500$\,m.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.94\linewidth]{bathy.pdf}
-\caption{Upper panels show ETOPO depth and the constant catalogue value
-(dashed). Lower panels integrate $1/\sqrt{gH(x)}-1/c_0$ from the origin.
-The shaded first 100\,km account for most of the delay. The profiles share
-vertical scales but have different lengths.}\label{fig:depth}
+\caption{ETOPO 2022 seabed depth versus constant catalogue depth (dashed,
+upper) and cumulative front delay $\int_0^x (1/\sqrt{gH(s)}-1/c_0)\,\dd s$
+(lower; $+341.5$\,s at 21418 and $+428.7$\,s at 21413). The shaded near-source
+100\,km account for most of the delay; on these two paths the delay
+accumulates in the near-source 100\,km.}\label{fig:depth}
 \end{figure}
 
 The leading characteristic satisfies $\dot x=\sqrt{gH(x)}$. Trapezoidal
 integration gives $t_f=\int_0^D(gH)^{-1/2}\dd x=2{,}719.055$\,s at 21418
 and $5{,}611.543$\,s at 21413. Resampling at 100,001 points changes each
-by less than $0.001$\,s. This measures quadrature sensitivity only.
+by less than $0.001$\,s; this checks the combined sensitivity to along-arc
+sampling and trapezoidal quadrature only, not the accuracy of ETOPO depths.
 At 21418 the first 100\,km add $345.8$\,s and the remainder recovers
 $4.3$\,s. At 21413 both segments add time ($387.9$ and $40.8$\,s).
 
@@ -58,19 +60,19 @@ Scattering in the varying depth is still possible.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.965\linewidth]{rates.pdf}
-\caption{LF elevation on the ETOPO paths, $h=0.5$\,km. The station-speed
-and source-speed labels refer to $b_s$ in \eqref{eq:ic}. The dotted line marks
-the $0.10$\,m threshold. The runs end at 3,300 and 8,100\,s with
-$M=3{,}603$ and $8{,}973$, respectively. The left window ends before
-the entire pulse passes.}\label{fig:rates}
+\caption{LF elevation on the ETOPO paths ($h=0.5$\,km, radiating right end at
+1,500\,km; $T=3{,}300$ and $8{,}100$\,s, $M=3{,}603$ and $8{,}973$). Comparing
+station-speed ($b_s=c_0$) and local source-speed ($b_s=c_s$) launches against
+the $0.10$\,m threshold (dotted) shows why restoring direction shifts detection
+by one minute; the left window ends before the pulse exits.}\label{fig:rates}
 \end{figure}
 
 \begin{table}[htbp]
 \centering\small
-\caption{First detected UTC minute. The original station-rate comparison
-and the corrected direction test use the same radiating right end at
-1,500\,km. Both LF and MP return every reported ETOPO minute on all
-tested grids. The second row uses the extended observation window.}
+\caption{Detected UTC minutes alongside the continuous ETOPO front time
+(\emph{ETOPO front}). Both the station-rate ($b_s=c_0$) and directional
+($b_s=c_s$) runs use the same radiating right end at 1,500\,km; LF and MP
+agree on all tested grids. The second row uses the extended window.}
 \label{tab:depth}
 \begin{tabular*}{.965\linewidth}{@{}l@{\extracolsep{\fill}}ccccc@{}}
 \toprule

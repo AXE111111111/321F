@@ -35,10 +35,13 @@ $h$ (km) & $M$ & $k$ (s) & LF & MP & FV & FV time (UTC)\\
 Even the largest centred-method error meets \eqref{eq:margin}. The analytic
 residual of $2{,}437-1{,}717=720$\,s survives both discretisations.
 FV on the coarsest grid raises the leading shoulder early enough to
-change the decision. The 1\,km FV result shows why the implication
-cannot be reversed. Its detected minute agrees, yet the largest error is
-over six times the margin. At that spacing the peak of the numerical trace
-is only $0.8284$\,m for a $1$\,m pulse. The joint refinement here tests the
+change the decision. The implication in \eqref{eq:margin} cannot be reversed.
+At $h=1$\,km, FV still dates the rise to 06:27, but its 06:34 sample is
+$0.17244$\,m against $0.05014$\,m analytically, so not every threshold decision
+agrees, and its numerical peak is only $0.8284$\,m for a $1$\,m pulse.
+At $h=0.25$\,km (Table~\ref{tab:core}, \code{boundary.csv}), FV preserves all
+41 whole-minute decisions (with $0.09386$\,m~$<0.10$\,m at 06:34), yet its
+largest error, $0.04819$\,m, still exceeds the $0.0252139$\,m margin. The joint refinement here tests the
 actual sampling procedure. It cannot replace Section~\ref{sec:bench}'s
 separated order measurements.
 
@@ -71,10 +74,10 @@ tail. It isolates contamination at the station without changing the detector.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=\linewidth]{evolution.pdf}
-\caption{The final 215\,km of the short domain during the LF experiment,
-$h=1$\,km and $k=2.151$\,s. Circles sample the corresponding analytic fields
-every 10\,km. The trough crosses the station only for a fixed end.
-The animation in \code{boundary.gif} uses the same saved time levels.}
+\caption{Final 215\,km of the $L=620$\,km domain for LF ($h=1$\,km,
+$k=2.151$\,s, $T=3{,}300$\,s), with analytic circles every 10\,km. The fixed end
+returns an inverted trough across 21418, whereas the radiating end passes the
+pulse cleanly; \code{boundary.gif} uses the same saved time levels.}
 \label{fig:field}
 \end{figure}
 
@@ -87,10 +90,10 @@ if the goal is free transmission.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.935\linewidth]{boundary.pdf}
-\caption{At 21418 the radiating and distant traces nearly coincide on the
-metre scale. The right panel resolves their difference in millimetres.
-Both runs use $h=1$\,km, $M=1{,}534$, $T=3{,}300$\,s. The shaded window
-defines $B_h$.}\label{fig:boundary}
+\caption{Left: LF elevations at DART 21418 for the short fixed and radiating
+domains and the distant reference. Right: radiating-minus-far differences for
+LF and MP in millimetres over the return window defining $B_h$. All runs use
+$h=1$\,km, $M=1{,}534$ and $T=3{,}300$\,s.}\label{fig:boundary}
 \end{figure}
 
 \begin{table}[htbp]
@@ -140,11 +143,11 @@ Thus short waves remain vulnerable even for a stable calculation.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=\linewidth]{reflection.pdf}
-\caption{Left, \eqref{eq:reflection} (lines) and a driven boundary solve
-(markers) for $\nu=0.5$ and 113 intervals. Right, LF half-step energy and
-cumulative loss at the short open end, normalised by the first half-step
-energy. The sum stays constant as the wave exits ($h=1$\,km,
-$k=2.151$\,s, $T=3{,}300$\,s).}\label{fig:reflection}
+\caption{Left, discrete reflection \eqref{eq:reflection} (lines) versus
+driven LF and MP solves (markers; $\nu=0.5$, 113 cells), confirming substantial
+short-wave return. Right, LF half-step energy and cumulative radiating-end loss
+normalised by the first half-step energy ($h=1$\,km, $k=2.151$\,s, $T=3{,}300$\,s), whose
+sum stays constant as the pulse exits.}\label{fig:reflection}
 \end{figure}
 
 \paragraph{Two attempts to falsify the closure.}

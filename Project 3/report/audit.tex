@@ -22,7 +22,7 @@ reviews and disclosure of any additional assistance.
 \lead{1. A transient can be misdated as a sustained rise.}\quad
 AI-assisted parsing and thresholding could bridge missing minutes or take
 the second qualifying sample. A disagreement between raw-minus-tide
-and the supplied residual, or acceptance of a single final reading, would
+and the supplied residual beyond $0.00002$\,m, or acceptance of a single final reading, would
 challenge the rule. Both routes give 06:15 at 21418. At 21413 neither
 finds a primary-window pair. The extended window gives 07:03.
 The hand sequence in Section~\ref{sec:observations} and the equality,
@@ -42,7 +42,8 @@ spectrum. See \code{reflection.csv} and \code{boundary.csv}.
 
 \medskip
 \lead{3. Keeping the original launch preserves its direction.}\quad
-Reusing the elevation rate in an AI-assisted depth experiment can introduce
+The source region is continued at the constant depth $H(0)$, which differs
+from the station depth. Reusing the station-depth rate in an AI-assisted depth experiment can introduce
 a left-going component. Equation~\eqref{eq:split} checks this algebraically.
 At 21418 the negative component is $-0.697f$. Restoring the local speed
 moves the minute from 06:34 to 06:35 for both schemes and four meshes.
@@ -77,8 +78,8 @@ the two errors. Both explicit methods grow at $\nu=1.05$.
 MP retains its energy bound.\\
 \addlinespace[6pt]
 Source assumptions &
-Match both coordinates and depths against the event table~\cite{noaa}.
-Compare the suggested constant-$H$ reduction~\cite{pack} with
+Match both coordinates and depths against the event table (NOAA NCEI, 2005).
+Compare the suggested constant-$H$ reduction (MTH321 Course Team, 2026--27) with
 the conservative product derivative. &
 \code{test_noaa_clock} checks metadata. The exact variable-coefficient
 mode in Section~\ref{sec:depth} checks the term absent from

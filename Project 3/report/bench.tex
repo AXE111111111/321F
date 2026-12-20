@@ -35,16 +35,16 @@ time error falls from $6.15\times10^{-5}$ to $1.54\times10^{-5}$.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/bench_convergence.pdf}
-\caption{Five levels of separated refinement for $\sin(\pi x)\cos(\pi t)$ at
-$T=3/8$. Each step right halves $h$ at fixed $k$ or halves $k$ at fixed $h$.
-Leapfrog and midpoint overlap in space because they share a stencil.
-The temporal panel uses each method's exact semidiscrete solution.}
+\caption{Five separated-refinement levels for $\sin(\pi x)\cos(\pi t)$ at
+$T=3/8$ (maximum-norm error; halving $h$ at fixed $k$, or $k$ at fixed $h$).
+LF and MP overlap in space (second order) while upwind FV is first order; the
+time panel compares against each scheme's exact semidiscrete solution.}
 \label{fig:bench-conv}
 \end{figure}
 
-On the finest pair, $p=\log_2(e_{\rm coarse}/e_{\rm fine})$ rounds to
-$2.000$ in both directions for the centred methods. FV gives $0.985$ in
-space and $1.007$ in time. Its spatial order rises from $0.832$ on the
+On the finest two-grid pair, the maximum-norm order
+$p=\log_2(e_{\rm coarse}/e_{\rm fine})$ rounds to $2.000$ in both directions
+for the centred methods, whereas FV gives $0.985$ in space and $1.007$ in time. Its spatial order rises from $0.832$ on the
 coarsest pair as higher terms in the exponential damping become smaller.
 These orders apply to this smooth wave. The pulse used at the buoy has
 jumps in its second derivative.
