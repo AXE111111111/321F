@@ -1,0 +1,320 @@
+% Team F, MTH321 P3. XeLaTeX twice. Keep figures/ beside main.tex.
+% The supplied Team F P2 Beamer style carries the title and footer geometry.
+% The course's previous P3 file updates its footer name and adds \idnum.
+% The XJTLU shield follows the supplied P2 vector artwork.
+% Talk frames 1--17. The \note commands are presenter cues, hidden by default.
+\documentclass[aspectratio=169,8pt,t]{beamer}
+\input{polish_preamble}
+\setbeamerfont{frametitle}{size=\fontsize{10.5}{12.5}\selectfont}
+\graphicspath{{figures/}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\sitefig}[2][44mm]{{\centering\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}\par}}
+\newcommand{\dtxt}[1]{{\color{accent}#1}}
+\newcommand{\centertab}[1]{{\centering\tabfont\renewcommand{\arraystretch}{1.22}#1\par}}
+\title{Can a one-dimensional wave explain the Tohoku arrivals?}
+\hypersetup{pdftitle={Can a one-dimensional wave explain the Tohoku arrivals?},
+ pdfauthor={Team F},pdfsubject={MTH321 Project 3, Authentic Pack Topic 2}}
+\begin{document}
+\section{Model}
+% 1. Cover uses the P2 crest, rule, margins, title and number treatment.
+{\setbeamertemplate{background}{\vbox to \paperheight{\vfill
+  \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+  \hbox to \paperwidth{\hfill\llap{\insertframenumber\,/\,\inserttotalframenumber}\hskip 8mm}\vskip 3.6mm}}
+\newlength{\crestcap}
+\begin{frame}[plain]
+\vspace*{0pt plus 1filll}
+\hspace*{6mm}\begin{minipage}{0.86\textwidth}\raggedright
+{\color{note}\notesize\settoheight{\crestcap}{\textsc{mth}}%
+\leavevmode\rlap{\hspace*{\dimexpr\paperwidth-22mm\relax}\llap{\raisebox{\dimexpr\crestcap-14mm\relax}[0pt][0pt]{\includegraphics[height=14mm]{xjtlu_crest}}}}%
+\textsc{mth321}\ \textperiodcentered\ \textsc{project 3}\ \textperiodcentered\ \textsc{authentic pack topic 2}}\par\vspace{5mm}
+{\color{accent}\fontsize{13}{16.5}\selectfont Can a one-dimensional wave explain the Tohoku arrivals?\par}\vspace{1.6mm}
+{\itshape Two DART records, a boundary test and the limits of a timing fit\par}\vspace{3.5mm}
+{\color{hairline}\rule{0.42\textwidth}{0.4pt}}\par\vspace{3.2mm}
+{\textsc{Team F}}\par\vspace{1.6mm}
+{\color{muted}\footnotesize Repository review copy. Individual details are omitted.}\par\vspace{3.5mm}
+{\color{accent}\footnotesize Xi'an Jiaotong-Liverpool University}\par
+\end{minipage}
+\vspace*{0pt plus 1.25filll}
+\note{Two pressure records let us ask how much we can learn from a timing error in one event.}
+\end{frame}}
+
+% 2. NOAA station table and ETOPO 2022 locator.
+\begin{frame}{Can the depth at each buoy predict arrival within three minutes?}
+\bodytop
+\begin{columns}[T,onlytextwidth]
+\column{.535\textwidth}
+\sitefig[51mm]{sites.pdf}
+\column{.435\textwidth}
+\lead{11 March 2011}\par
+The earthquake began at 05:46:23 UTC, off Honshu at \(38.322^\circ\mathrm{N}\), \(142.369^\circ\mathrm{E}\).
+\colgap
+Use each station's catalogue depth \(H_0\) along its whole arc. This fixes the speed independently of the arrival record.
+\colgap
+{\tabfont\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}\toprule
+DART & Arc \(D\) (km) & \(H_0\) (m)\\\midrule
+21418 & 552.26 & 5,500\\
+21413 & 1,244.14 & 5,874\\\bottomrule
+\end{tabular*}\par}
+\end{columns}
+\closing{NOAA station coordinates define the shorter great-circle arcs on a sphere of radius 6,371 km. They approximate the unknown paths. Darker blue indicates deeper water in ETOPO 2022.}
+\note{Station 21418 sets the primary question. The longer arc to 21413 gives a second check within the same earthquake.}
+\end{frame}
+
+% 3. dart_minutes.csv, dart_summary.csv, dart_sensitivity.csv.
+\begin{frame}{Which minute counts as arrival?}
+\bodytop
+DART records bottom pressure as an equivalent water height. At each station, subtract the median of the 45 pre-event readings from 05:00 through 05:44 UTC from NOAA's tide-corrected residual.
+\blockgap
+\lead{Detection rule.} Starting at 06:00 UTC, find the first two consecutive clock minutes with heights at or above \(0.10\) m. Report the first minute. Missing samples break a pair.
+\blockgap
+\centertab{\begin{tabular*}{.91\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}\toprule
+DART 21418 (UTC) & 06:13 & 06:14 & \dtxt{\textbf{06:15}} & 06:16\\\midrule
+Corrected height (m) & 0.11023 & 0.00861 & 0.23365 & 0.37668\\\bottomrule
+\end{tabular*}}
+\blockgap
+The dip at 06:14 rules out 06:13. All 41 minutes through 06:40 are present. The first pair begins at \textbf{06:15}, or 1,717 s after the earthquake.
+\closing{This is a retrospective test. The observed and simulated waves use the same threshold and time window.}
+\note{Both the NOAA residual and a separate subtraction of raw height and tide give this pair. A single threshold crossing would have selected a transient.}
+\end{frame}
+
+% 4. Constant-depth test with an exact outgoing solution.
+\begin{frame}{The exact pulse reaches the threshold at 06:26:53 UTC}
+\bodytop
+In a linear long wave, \(\eta\) is surface elevation and \(u\) is depth-averaged water velocity. For uniform depth,
+\[
+ \eta_t+H_0u_x=0,\qquad u_t+g\eta_x=0,\qquad
+ \eta_{tt}=c_0^2\eta_{xx},\qquad c_0=\sqrt{gH_0},\quad g=9.81\,\mathrm{m\,s^{-2}}.
+\]
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\lead{Initial pulse}\par
+Let \(A=1\) m and \(W=120\) km. Set
+\[
+ f(x)=\begin{cases}
+ A\sin^2(\pi x/W), &-W\le x\le0,\\
+ 0, &\text{otherwise}.
+ \end{cases}
+\]
+Initial elevation \(f\) and rate \(-c_0 f'\) give the right-going wave \(f(x-c_0t)\).
+\column{.49\textwidth}
+\lead{DART 21418}\par
+At \(232.28\,\mathrm{m\,s^{-1}}\) the front takes \(D/c_0=2{,}377.5\) s. The level \(\theta=0.10\) m trails the front by
+\[
+ d_\theta=\frac{W}{\pi}\arcsin\sqrt{\theta/A}=12.29\ \mathrm{km}.
+\]
+The rise reaches the station \(52.9\) s after the front. The 06:27 and 06:28 samples both qualify.
+\end{columns}
+\closing{With zero elevation at \(x=\pm1{,}500\) km, the front travels only 767 km by \(T=3{,}300\) s in this test.}
+\note{The time origin is the earthquake. Arriving at the leading edge gives zero height, so comparing the edge alone to a positive threshold would miss almost a minute.}
+\end{frame}
+
+% 5. NOAA observations and analytic traces.
+\begin{frame}{The constant-depth model runs late at both stations}
+\bodytop
+\sitefig[49mm]{dart_observations.pdf}
+\figend{At 21418 the exact solution is \textbf{12 minutes late}. At 21413 neither trace qualifies by 06:40. Extending the search to 08:00 gives 07:03 versus 07:14, a delay of \textbf{11 minutes}. The panels use different scales.}
+\note{The analytical model already exceeds the three-minute tolerance. A numerical approximation must reproduce that miss to count as accurate for this equation.}
+\end{frame}
+
+\section{Analysis}
+% 6. Three genuinely different discretisations.
+\begin{frame}{Three schemes for the same constant-depth wave}
+\bodytop
+Let \(h\) be the mesh width, \(k\) the time step and \(\nu=c_0 k/h\). For nodal elevations \(q\) with zero end values, set \((Bq)_j=c_0^2(q_{j-1}-2q_j+q_{j+1})/h^2\) and \(v=\dot q\).
+\blockgap
+\begin{columns}[T,onlytextwidth]
+\column{.465\textwidth}
+\lead{Leapfrog (LF)}\par
+Start with a Taylor step, then centre in time.
+\[
+ \begin{aligned}
+ q^1 &=q^0+kv^0+\tfrac12k^2Bq^0,\\
+ q^{n+1}&=2q^n-q^{n-1}+k^2Bq^n.
+ \end{aligned}
+\]
+\column{.505\textwidth}
+\lead{Implicit midpoint (MP)}\par
+Solve once per step for the mean rate \(w\).
+\[
+ (I-\tfrac14k^2 B)w=v^n+\tfrac12 kBq^n,
+\]
+\(q^{n+1}=q^n+kw,\quad v^{n+1}=2w-v^n.\)
+\end{columns}
+\blockgap
+\lead{Upwind finite volume (FV).} The variables \(r_\pm=(\eta\pm H_0u/c_0)/2\) travel at \(\pm c_0\). Update their cell means with the incoming value from each upstream neighbour,
+\[
+  r_{\pm,j}^{n+1}=(1-\nu)r_{\pm,j}^n+\nu r_{\pm,j\mp1}^{n},\qquad \eta_j=r_{+,j}+r_{-,j}.
+\]
+\note{The nodal rate v measures change in elevation. It differs from the water velocity u. Zero elevation at a wall means the incoming characteristic is minus the outgoing one.}
+\end{frame}
+
+% 7. bench_stress_summary.csv.
+\begin{frame}{A high-frequency wave exposes the two explicit stability limits}
+\bodytop
+On \([0,1]\) with unit speed and zero end values, take mode \(m=63\) on \(N=64\) intervals. Leapfrog needs \(z=2\nu\sin(m\pi/(2N))<2\) for distinct unit roots. Upwind requires \(0\le\nu\le1\) for convex weights.
+\blockgap
+\sitefig[42mm]{bench_stress.pdf}
+\figend{At \(\nu=1.05\), the peak elevation relative to its initial maximum reaches \(9.27\times10^{26}\) for LF and \(2.52\times10^3\) for FV. Midpoint preserves the discrete wave energy for any \(k\) on this grid.}
+\note{The stress test runs 100 updates. At the lower Courant number of 0.95 both explicit schemes stay bounded. At z equal to two a repeated root permits linear growth.}
+\end{frame}
+
+% 8. bench_convergence.csv.
+\begin{frame}{Separate refinements recover the expected orders}
+\bodytop
+Use \(\eta(x,t)=\sin(\pi x)\cos(\pi t)\) on \([0,1]\) at \(T=0.375\). Compare nodal values or cell means in the maximum norm. For time refinement, use the exact evolution on the same spatial grid.
+\blockgap
+\sitefig[42mm]{bench_convergence.pdf}
+\figend{With \(M=15{,}360\) steps, the time error stays below 0.7\% of the spatial error. On the finest pairs, both centred schemes give order 2.00 in each test. FV gives 0.985 in space and 1.007 in time.}
+\note{For the space test, the exact wave gives the reference. For time, the reference solves each semidiscrete problem exactly, including the upwind amplitude decay. These are smooth-wave rates.}
+\end{frame}
+
+% 9. bench_fidelity_summary.csv.
+\begin{frame}{A wave can keep its phase while losing almost all its amplitude}
+\bodytop
+Follow mode \(m=8\) for 50 periods on the unit interval with \(N=80\), \(\nu=0.5\) and unit speed.
+\blockgap
+\sitefig[45mm]{bench_fidelity.pdf}
+\figend{LF and MP retain unit amplitude but lag by 0.970 and 1.926 radians. With \(\xi=m\pi/N\), the upwind factor \((1+e^{i\xi})/2=e^{i\xi/2}\cos(\xi/2)\) gives the exact phase at this step size. Only \(1.74\times10^{-11}\) of the amplitude remains.}
+\note{Evaluate phase and amplitude together. The special upwind phase cancellation disappears if we change the Courant number.}
+\end{frame}
+
+% 10. bench_cost.csv.
+\begin{frame}{How much work buys the same accuracy?}
+\bodytop
+For the smooth standing wave at \(T=0.375\), require a maximum error of \(10^{-4}\) or less at the 15 common points \(x=j/16\). Double \(N\) from 16 at \(\nu=0.5\), stopping at the first passing grid.
+\blockgap
+\centertab{\begin{tabular*}{.96\linewidth}{@{}l@{\extracolsep{\fill}}rrrrrr@{}}\toprule
+Method & \(N\) & Steps & Error & Scalar rows & Factorisations & Solves\\\midrule
+Leapfrog & 64 & 48 & \(8.196\times10^{-5}\) & 3,024 & 0 & 0\\
+Midpoint & 128 & 96 & \(4.098\times10^{-5}\) & 12,192 & 1 & 96\\
+Upwind FV & 4,096 & 3,072 & \(8.647\times10^{-5}\) & 25,165,824 & 0 & 0\\\bottomrule
+\end{tabular*}}
+\blockgap
+Leapfrog needs the fewest stencil rows. At \(\nu=1\), however, FV shifts each characteristic by exactly one cell per step. It then reaches the same target at \(N=128\).
+\closing{Counts cover stencil rows or characteristic updates. Linear algebra appears separately. Assembly, error evaluation and plotting are excluded. These counts do not measure elapsed time.}
+\note{Each FV step touches two characteristics per cell. Its elevation at a shared point is the average of the two neighbouring cell means. The unit-Courant result is special to constant speed.}
+\end{frame}
+
+\section{Experiments}
+% 11. boundary.csv, far-domain rows.
+\begin{frame}{Matching the exact arrival minute can hide a large waveform error}
+\bodytop
+At DART 21418, interpolate each solution in space and time. Measure the largest absolute error against the exact pulse over the same 41 minutes, with \(M=\lceil 2Tc_0/h\rceil\) and \(T=3{,}300\) s.
+\blockgap
+\centertab{\begin{tabular*}{.96\linewidth}{@{}r@{\extracolsep{\fill}}rrrrr@{}}\toprule
+\(h\) (km) & Steps \(M\) & LF error (m) & MP error (m) & FV error (m) & FV time (UTC)\\\midrule
+2    &   767 & 0.01141 & 0.01947 & 0.27720 & 06:26\\
+1    & 1,534 & 0.00319 & 0.00567 & 0.16619 & 06:27\\
+0.5  & 3,067 & 0.00124 & 0.00200 & 0.09162 & 06:27\\
+0.25 & 6,133 & 0.00047 & 0.00076 & 0.04819 & 06:27\\\bottomrule
+\end{tabular*}}
+\blockgap
+The closest exact sample lies 0.02521 m from the threshold. Every LF and MP error stays below that margin, so all 41 decisions agree with the exact pulse. Both schemes give \textbf{06:27} on every grid.
+\closing{At \(h=1\) km, FV also gives 06:27 despite a 16.6 cm error. Numerical diffusion spreads the pulse and brings the coarsest FV crossing forward by one minute.}
+\note{The margin provides a sufficient condition for retaining the minute. It is not necessary. Even with quarter-kilometre spacing the FV error exceeds the margin.}
+\end{frame}
+
+% 12. evolution.pdf, constant-depth short-domain experiment.
+\begin{frame}{Moving the boundary closer brings a reflection into view}
+\bodytop
+Keep the left end at \(-1{,}500\) km and move the right end to \(L=620\) km. Compare zero elevation, \(\eta(L,t)=0\), with the outgoing wave condition, \(\eta_t(L,t)+c_0\eta_x(L,t)=0\).
+\blockgap
+\sitefig[42mm]{evolution.pdf}
+\figend{The fixed end sends back an inverted pulse. Its front reaches 21418 at \((2L-D)/c_0=2{,}961\) s, about 67 s after the direct pulse clears the station. Circles mark the exact solutions on the 1 km LF test.}
+\note{The inverted image is minus f evaluated at twice L minus x minus c times t. This controlled reflection tests our numerical boundary, since the artificial endpoint lies in open water.}
+\end{frame}
+
+% 13. boundary.csv, return_vs_far_m and energy_defect.
+\begin{frame}{The radiating end cuts a one-metre echo to below 0.1 mm}
+\bodytop
+At \(h=1\) km, compare each trace with its far-domain counterpart over 2,961--3,300 s. Under radiation the maximum difference is 0.075 mm for LF and 0.095 mm for MP. Both schemes still give 06:27.
+\blockgap
+\sitefig[41mm]{boundary.pdf}
+\figend{The end node obeys \(\ddot q_N=2c_0^2(q_{N-1}-q_N)/h^2-2c_0\dot q_N/h\). Giving it half weight yields the energy balance \(\dot E_h=-c_0\dot q_N^2\). The escaping wave carries energy out of the domain.}
+\note{The left plot is in metres. The right plot magnifies the small remaining boundary effect in millimetres. FV sets its incoming characteristic to zero. The two centred schemes balance energy and accumulated outflow to within four parts in ten trillion at this spacing.}
+\end{frame}
+
+% 14. ETOPO 2022 along two shorter arcs.
+\begin{frame}{Shallow water near the source delays the wave}
+\bodytop
+\begin{columns}[T,onlytextwidth]
+\column{.635\textwidth}
+\sitefig[49mm]{bathy.pdf}
+\column{.34\textwidth}
+\lead{Variable depth}\par
+Interpolate the ETOPO 2022 depth \(H(x)\) at 20,001 points per arc and solve
+\[
+ \eta_{tt}=(gH(x)\eta_x)_x .
+\]
+The front takes
+\[
+ t_f=\int_0^D\frac{\dd x}{\sqrt{gH(x)}} .
+\]
+The lower curves show the extra time relative to each station's constant depth.
+\end{columns}
+\closing{Along the arc to 21418, the first 100 km add 345.8 s. The remaining 452 km recover just 4.3 s. The front now takes 2,719.1 s, even before the wave rises to the detection threshold.}
+\note{The shading marks the same first 100 km on each arc. The dashed line is catalogue depth. The integral follows the leading characteristic. We still solve the variable-coefficient equation to find the threshold minute.}
+\end{frame}
+
+% 15. variable.csv and front bound.
+\begin{frame}{Changing the initial rate shifts the answer by one minute}
+\bodytop
+For \(x<0\) extend the source depth, so \(c_s=\sqrt{gH(0)}=97.04\,\mathrm{m\,s^{-1}}\). The rate \(-c_s f'\) launches a right-going pulse. Keeping the station rate \(-c_0 f'\) instead sends waves both ways.
+\blockgap
+\centertab{\begin{tabular*}{.95\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}\toprule
+ & & Uniform depth & \multicolumn{2}{c}{ETOPO depth}\\\cmidrule(l){4-5}
+DART & Observed (UTC) & \(-c_0 f'\) & \(-c_0 f'\) & \(-c_s f'\)\\\midrule
+21418 & 06:15 & 06:27 & 06:34 & 06:35\\
+21413 & 07:03 & 07:14 & 07:22 & 07:23\\\bottomrule
+\end{tabular*}}
+\blockgap
+The maximum depth in the 21418 corridor, \(H_{\max}=7{,}684.34\) m, bounds the earliest arrival
+\[
+ t_f\ge D/\sqrt{gH_{\max}}=2{,}011.4\ \mathrm{s}
+  \quad>\quad 1{,}717+180=1{,}897\ \mathrm{s}.
+\]
+\closing{The earliest front still misses the three-minute tolerance. With a radiating right end and \(h=0.5\)~km, LF and MP give identical minutes in both ETOPO columns.}
+\note{The finite-speed bound concerns the continuous model. It assumes the initial wave has no support ahead of the earthquake origin. A distributed source would change that assumption.}
+\end{frame}
+
+\section{Close}
+% 16. transfer.csv, exact equal-minute ranges and the lower-endpoint fit.
+\begin{frame}{How much shorter would the path need to be?}
+\bodytop
+Fit the 21418 crossing to 06:15 by shortening the constant-depth path by \(s=D_1+d_\theta-c_1(1{,}717\,\mathrm{s})=165.72\)~km. At 21413 the same shift gives a crossing at 07:02:07 and a detected arrival at \textbf{07:03}.
+\blockgap
+\sitefig[33mm]{transfer.pdf}
+\figend{Each interval gives all shortenings that reproduce one observed minute. They overlap by just 1.61 km. The first station's midpoint choice would give 07:02 at the second. The fit cannot identify a unique source.}
+\note{This is an exploratory adjustment using one earthquake. The filled left endpoints are included. An open right endpoint would push the crossing to the previous minute. The second comparison does not independently validate a new source location.}
+\end{frame}
+
+% 17. End of the talk.
+\begin{frame}{The model misses the three-minute target at both stations}
+\bodytop
+\lead{Arrival time.} The catalogue-depth model is \textbf{12 minutes late at 21418} and \textbf{11 minutes late at 21413}. Using local launch speeds and measured bathymetry increases both delays to 20 minutes.
+\blockgap
+\lead{Numerics.} Leapfrog gives the lowest work count in the matched test at \(\nu=0.5\). The radiating end removes nearly all the false echo. Neither refinement nor the end condition closes the timing gap.
+\blockgap
+\lead{Next test.} Prescribe an independent finite rupture for this event. Retain both paths as controls and fix a third path before examining its record. Apply the same detector to that station.
+\blockgap
+{\notesizesmall\color{note}
+\lead{Data.} \href{https://www.ngdc.noaa.gov/hazard/dart/2011honshu_dart.html}{NOAA/NCEI, 2011 Honshu DART records and station table}.
+\href{https://doi.org/10.25921/fd45-gt74}{ETOPO 2022, DOI 10.25921/fd45-gt74}.\par\vspace{1.7mm}
+\lead{AI use.} ChatGPT assisted with model development, code, calculations, plots and drafting. The report and analysis files document the assumptions, numerical tests and data sources.\par}
+\note{The timing error persists in the exact solution. A source closer to both buoys could explain part of it, but there is no unique inverse solution from these two sampled records.}
+\end{frame}
+
+% 18. Optional discussion. reflection.csv and the 1 km energy record.
+\begin{frame}{Discussion \(\cdot\) How much does the radiating grid reflect?}
+\bodytop
+For a wave with \(p\) points per wavelength set \(\xi=2\pi/p\) and \(\delta=\cos(\xi/2)\). Substitution of an incident and a reflected wave into the end equation gives the amplitude ratio
+\[
+ R=\frac{\delta-\gamma}{\delta+\gamma},\qquad
+ \gamma_{\mathrm{LF}}=\sqrt{1-\nu^2\sin^2(\xi/2)},\qquad \gamma_{\mathrm{MP}}=1 .
+\]
+\sitefig[36mm]{reflection.pdf}
+\figend{At \(\nu=0.5\), increasing \(p\) from 4 to 20 cuts \(|R|\) from 0.139 to 0.00466 for LF and 0.172 to 0.00619 for MP. The 18 driven tests on 113 intervals agree with the formula to within \(1.5\times10^{-15}\).}
+\note{Drive the left end harmonically on 113 intervals. Solve the complex tridiagonal problem and fit both waves from the final two samples. The second panel compares the 1 km LF energy inside the domain with its accumulated outflow.}
+\end{frame}
+
+\end{document}
